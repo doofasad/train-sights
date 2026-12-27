@@ -1,1084 +1,1108 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Train Sights · vector map</title><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media=&#39;all&#39;"><style>/* required styles */
-
-.leaflet-pane,
-.leaflet-tile,
-.leaflet-marker-icon,
-.leaflet-marker-shadow,
-.leaflet-tile-container,
-.leaflet-pane > svg,
-.leaflet-pane > canvas,
-.leaflet-zoom-box,
-.leaflet-image-layer,
-.leaflet-layer {
-	position: absolute;
-	left: 0;
-	top: 0;
-	}
-.leaflet-container {
-	overflow: hidden;
-	}
-.leaflet-tile,
-.leaflet-marker-icon,
-.leaflet-marker-shadow {
-	-webkit-user-select: none;
-	   -moz-user-select: none;
-	        user-select: none;
-	  -webkit-user-drag: none;
-	}
-/* Prevents IE11 from highlighting tiles in blue */
-.leaflet-tile::selection {
-	background: transparent;
-}
-/* Safari renders non-retina tile on retina better with this, but Chrome is worse */
-.leaflet-safari .leaflet-tile {
-	image-rendering: -webkit-optimize-contrast;
-	}
-/* hack that prevents hw layers "stretching" when loading new tiles */
-.leaflet-safari .leaflet-tile-container {
-	width: 1600px;
-	height: 1600px;
-	-webkit-transform-origin: 0 0;
-	}
-.leaflet-marker-icon,
-.leaflet-marker-shadow {
-	display: block;
-	}
-/* .leaflet-container svg: reset svg max-width decleration shipped in Joomla! (joomla.org) 3.x */
-/* .leaflet-container img: map is broken in FF if you have max-width: 100% on tiles */
-.leaflet-container .leaflet-overlay-pane svg {
-	max-width: none !important;
-	max-height: none !important;
-	}
-.leaflet-container .leaflet-marker-pane img,
-.leaflet-container .leaflet-shadow-pane img,
-.leaflet-container .leaflet-tile-pane img,
-.leaflet-container img.leaflet-image-layer,
-.leaflet-container .leaflet-tile {
-	max-width: none !important;
-	max-height: none !important;
-	width: auto;
-	padding: 0;
-	}
-
-.leaflet-container img.leaflet-tile {
-	/* See: https://bugs.chromium.org/p/chromium/issues/detail?id=600120 */
-	mix-blend-mode: plus-lighter;
-}
-
-.leaflet-container.leaflet-touch-zoom {
-	-ms-touch-action: pan-x pan-y;
-	touch-action: pan-x pan-y;
-	}
-.leaflet-container.leaflet-touch-drag {
-	-ms-touch-action: pinch-zoom;
-	/* Fallback for FF which doesn't support pinch-zoom */
-	touch-action: none;
-	touch-action: pinch-zoom;
-}
-.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom {
-	-ms-touch-action: none;
-	touch-action: none;
-}
-.leaflet-container {
-	-webkit-tap-highlight-color: transparent;
-}
-.leaflet-container a {
-	-webkit-tap-highlight-color: rgba(51, 181, 229, 0.4);
-}
-.leaflet-tile {
-	filter: inherit;
-	visibility: hidden;
-	}
-.leaflet-tile-loaded {
-	visibility: inherit;
-	}
-.leaflet-zoom-box {
-	width: 0;
-	height: 0;
-	-moz-box-sizing: border-box;
-	     box-sizing: border-box;
-	z-index: 800;
-	}
-/* workaround for https://bugzilla.mozilla.org/show_bug.cgi?id=888319 */
-.leaflet-overlay-pane svg {
-	-moz-user-select: none;
-	}
-
-.leaflet-pane         { z-index: 400; }
-
-.leaflet-tile-pane    { z-index: 200; }
-.leaflet-overlay-pane { z-index: 400; }
-.leaflet-shadow-pane  { z-index: 500; }
-.leaflet-marker-pane  { z-index: 600; }
-.leaflet-tooltip-pane   { z-index: 650; }
-.leaflet-popup-pane   { z-index: 700; }
-
-.leaflet-map-pane canvas { z-index: 100; }
-.leaflet-map-pane svg    { z-index: 200; }
-
-.leaflet-vml-shape {
-	width: 1px;
-	height: 1px;
-	}
-.lvml {
-	behavior: url(#default#VML);
-	display: inline-block;
-	position: absolute;
-	}
-
-
-/* control positioning */
-
-.leaflet-control {
-	position: relative;
-	z-index: 800;
-	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
-	pointer-events: auto;
-	}
-.leaflet-top,
-.leaflet-bottom {
-	position: absolute;
-	z-index: 1000;
-	pointer-events: none;
-	}
-.leaflet-top {
-	top: 0;
-	}
-.leaflet-right {
-	right: 0;
-	}
-.leaflet-bottom {
-	bottom: 0;
-	}
-.leaflet-left {
-	left: 0;
-	}
-.leaflet-control {
-	float: left;
-	clear: both;
-	}
-.leaflet-right .leaflet-control {
-	float: right;
-	}
-.leaflet-top .leaflet-control {
-	margin-top: 10px;
-	}
-.leaflet-bottom .leaflet-control {
-	margin-bottom: 10px;
-	}
-.leaflet-left .leaflet-control {
-	margin-left: 10px;
-	}
-.leaflet-right .leaflet-control {
-	margin-right: 10px;
-	}
-
-
-/* zoom and fade animations */
-
-.leaflet-fade-anim .leaflet-popup {
-	opacity: 0;
-	-webkit-transition: opacity 0.2s linear;
-	   -moz-transition: opacity 0.2s linear;
-	        transition: opacity 0.2s linear;
-	}
-.leaflet-fade-anim .leaflet-map-pane .leaflet-popup {
-	opacity: 1;
-	}
-.leaflet-zoom-animated {
-	-webkit-transform-origin: 0 0;
-	    -ms-transform-origin: 0 0;
-	        transform-origin: 0 0;
-	}
-svg.leaflet-zoom-animated {
-	will-change: transform;
-}
-
-.leaflet-zoom-anim .leaflet-zoom-animated {
-	-webkit-transition: -webkit-transform 0.25s cubic-bezier(0,0,0.25,1);
-	   -moz-transition:    -moz-transform 0.25s cubic-bezier(0,0,0.25,1);
-	        transition:         transform 0.25s cubic-bezier(0,0,0.25,1);
-	}
-.leaflet-zoom-anim .leaflet-tile,
-.leaflet-pan-anim .leaflet-tile {
-	-webkit-transition: none;
-	   -moz-transition: none;
-	        transition: none;
-	}
-
-.leaflet-zoom-anim .leaflet-zoom-hide {
-	visibility: hidden;
-	}
-
-
-/* cursors */
-
-.leaflet-interactive {
-	cursor: pointer;
-	}
-.leaflet-grab {
-	cursor: -webkit-grab;
-	cursor:    -moz-grab;
-	cursor:         grab;
-	}
-.leaflet-crosshair,
-.leaflet-crosshair .leaflet-interactive {
-	cursor: crosshair;
-	}
-.leaflet-popup-pane,
-.leaflet-control {
-	cursor: auto;
-	}
-.leaflet-dragging .leaflet-grab,
-.leaflet-dragging .leaflet-grab .leaflet-interactive,
-.leaflet-dragging .leaflet-marker-draggable {
-	cursor: move;
-	cursor: -webkit-grabbing;
-	cursor:    -moz-grabbing;
-	cursor:         grabbing;
-	}
-
-/* marker & overlays interactivity */
-.leaflet-marker-icon,
-.leaflet-marker-shadow,
-.leaflet-image-layer,
-.leaflet-pane > svg path,
-.leaflet-tile-container {
-	pointer-events: none;
-	}
-
-.leaflet-marker-icon.leaflet-interactive,
-.leaflet-image-layer.leaflet-interactive,
-.leaflet-pane > svg path.leaflet-interactive,
-svg.leaflet-image-layer.leaflet-interactive path {
-	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
-	pointer-events: auto;
-	}
-
-/* visual tweaks */
-
-.leaflet-container {
-	background: #ddd;
-	outline-offset: 1px;
-	}
-.leaflet-container a {
-	color: #0078A8;
-	}
-.leaflet-zoom-box {
-	border: 2px dotted #38f;
-	background: rgba(255,255,255,0.5);
-	}
-
-
-/* general typography */
-.leaflet-container {
-	font-family: "Helvetica Neue", Arial, Helvetica, sans-serif;
-	font-size: 12px;
-	font-size: 0.75rem;
-	line-height: 1.5;
-	}
-
-
-/* general toolbar styles */
-
-.leaflet-bar {
-	box-shadow: 0 1px 5px rgba(0,0,0,0.65);
-	border-radius: 4px;
-	}
-.leaflet-bar a {
-	background-color: #fff;
-	border-bottom: 1px solid #ccc;
-	width: 26px;
-	height: 26px;
-	line-height: 26px;
-	display: block;
-	text-align: center;
-	text-decoration: none;
-	color: black;
-	}
-.leaflet-bar a,
-.leaflet-control-layers-toggle {
-	background-position: 50% 50%;
-	background-repeat: no-repeat;
-	display: block;
-	}
-.leaflet-bar a:hover,
-.leaflet-bar a:focus {
-	background-color: #f4f4f4;
-	}
-.leaflet-bar a:first-child {
-	border-top-left-radius: 4px;
-	border-top-right-radius: 4px;
-	}
-.leaflet-bar a:last-child {
-	border-bottom-left-radius: 4px;
-	border-bottom-right-radius: 4px;
-	border-bottom: none;
-	}
-.leaflet-bar a.leaflet-disabled {
-	cursor: default;
-	background-color: #f4f4f4;
-	color: #bbb;
-	}
-
-.leaflet-touch .leaflet-bar a {
-	width: 30px;
-	height: 30px;
-	line-height: 30px;
-	}
-.leaflet-touch .leaflet-bar a:first-child {
-	border-top-left-radius: 2px;
-	border-top-right-radius: 2px;
-	}
-.leaflet-touch .leaflet-bar a:last-child {
-	border-bottom-left-radius: 2px;
-	border-bottom-right-radius: 2px;
-	}
-
-/* zoom control */
-
-.leaflet-control-zoom-in,
-.leaflet-control-zoom-out {
-	font: bold 18px 'Lucida Console', Monaco, monospace;
-	text-indent: 1px;
-	}
-
-.leaflet-touch .leaflet-control-zoom-in, .leaflet-touch .leaflet-control-zoom-out  {
-	font-size: 22px;
-	}
-
-
-/* layers control */
-
-.leaflet-control-layers {
-	box-shadow: 0 1px 5px rgba(0,0,0,0.4);
-	background: #fff;
-	border-radius: 5px;
-	}
-.leaflet-control-layers-toggle {
-	background-image: url(images/layers.png);
-	width: 36px;
-	height: 36px;
-	}
-.leaflet-retina .leaflet-control-layers-toggle {
-	background-image: url(images/layers-2x.png);
-	background-size: 26px 26px;
-	}
-.leaflet-touch .leaflet-control-layers-toggle {
-	width: 44px;
-	height: 44px;
-	}
-.leaflet-control-layers .leaflet-control-layers-list,
-.leaflet-control-layers-expanded .leaflet-control-layers-toggle {
-	display: none;
-	}
-.leaflet-control-layers-expanded .leaflet-control-layers-list {
-	display: block;
-	position: relative;
-	}
-.leaflet-control-layers-expanded {
-	padding: 6px 10px 6px 6px;
-	color: #333;
-	background: #fff;
-	}
-.leaflet-control-layers-scrollbar {
-	overflow-y: scroll;
-	overflow-x: hidden;
-	padding-right: 5px;
-	}
-.leaflet-control-layers-selector {
-	margin-top: 2px;
-	position: relative;
-	top: 1px;
-	}
-.leaflet-control-layers label {
-	display: block;
-	font-size: 13px;
-	font-size: 1.08333em;
-	}
-.leaflet-control-layers-separator {
-	height: 0;
-	border-top: 1px solid #ddd;
-	margin: 5px -10px 5px -6px;
-	}
-
-/* Default icon URLs */
-.leaflet-default-icon-path { /* used only in path-guessing heuristic, see L.Icon.Default */
-	background-image: url(images/marker-icon.png);
-	}
-
-
-/* attribution and scale controls */
-
-.leaflet-container .leaflet-control-attribution {
-	background: #fff;
-	background: rgba(255, 255, 255, 0.8);
-	margin: 0;
-	}
-.leaflet-control-attribution,
-.leaflet-control-scale-line {
-	padding: 0 5px;
-	color: #333;
-	line-height: 1.4;
-	}
-.leaflet-control-attribution a {
-	text-decoration: none;
-	}
-.leaflet-control-attribution a:hover,
-.leaflet-control-attribution a:focus {
-	text-decoration: underline;
-	}
-.leaflet-attribution-flag {
-	display: inline !important;
-	vertical-align: baseline !important;
-	width: 1em;
-	height: 0.6669em;
-	}
-.leaflet-left .leaflet-control-scale {
-	margin-left: 5px;
-	}
-.leaflet-bottom .leaflet-control-scale {
-	margin-bottom: 5px;
-	}
-.leaflet-control-scale-line {
-	border: 2px solid #777;
-	border-top: none;
-	line-height: 1.1;
-	padding: 2px 5px 1px;
-	white-space: nowrap;
-	-moz-box-sizing: border-box;
-	     box-sizing: border-box;
-	background: rgba(255, 255, 255, 0.8);
-	text-shadow: 1px 1px #fff;
-	}
-.leaflet-control-scale-line:not(:first-child) {
-	border-top: 2px solid #777;
-	border-bottom: none;
-	margin-top: -2px;
-	}
-.leaflet-control-scale-line:not(:first-child):not(:last-child) {
-	border-bottom: 2px solid #777;
-	}
-
-.leaflet-touch .leaflet-control-attribution,
-.leaflet-touch .leaflet-control-layers,
-.leaflet-touch .leaflet-bar {
-	box-shadow: none;
-	}
-.leaflet-touch .leaflet-control-layers,
-.leaflet-touch .leaflet-bar {
-	border: 2px solid rgba(0,0,0,0.2);
-	background-clip: padding-box;
-	}
-
-
-/* popup */
-
-.leaflet-popup {
-	position: absolute;
-	text-align: center;
-	margin-bottom: 20px;
-	}
-.leaflet-popup-content-wrapper {
-	padding: 1px;
-	text-align: left;
-	border-radius: 12px;
-	}
-.leaflet-popup-content {
-	margin: 13px 24px 13px 20px;
-	line-height: 1.3;
-	font-size: 13px;
-	font-size: 1.08333em;
-	min-height: 1px;
-	}
-.leaflet-popup-content p {
-	margin: 17px 0;
-	margin: 1.3em 0;
-	}
-.leaflet-popup-tip-container {
-	width: 40px;
-	height: 20px;
-	position: absolute;
-	left: 50%;
-	margin-top: -1px;
-	margin-left: -20px;
-	overflow: hidden;
-	pointer-events: none;
-	}
-.leaflet-popup-tip {
-	width: 17px;
-	height: 17px;
-	padding: 1px;
-
-	margin: -10px auto 0;
-	pointer-events: auto;
-
-	-webkit-transform: rotate(45deg);
-	   -moz-transform: rotate(45deg);
-	    -ms-transform: rotate(45deg);
-	        transform: rotate(45deg);
-	}
-.leaflet-popup-content-wrapper,
-.leaflet-popup-tip {
-	background: white;
-	color: #333;
-	box-shadow: 0 3px 14px rgba(0,0,0,0.4);
-	}
-.leaflet-container a.leaflet-popup-close-button {
-	position: absolute;
-	top: 0;
-	right: 0;
-	border: none;
-	text-align: center;
-	width: 24px;
-	height: 24px;
-	font: 16px/24px Tahoma, Verdana, sans-serif;
-	color: #757575;
-	text-decoration: none;
-	background: transparent;
-	}
-.leaflet-container a.leaflet-popup-close-button:hover,
-.leaflet-container a.leaflet-popup-close-button:focus {
-	color: #585858;
-	}
-.leaflet-popup-scrolled {
-	overflow: auto;
-	}
-
-.leaflet-oldie .leaflet-popup-content-wrapper {
-	-ms-zoom: 1;
-	}
-.leaflet-oldie .leaflet-popup-tip {
-	width: 24px;
-	margin: 0 auto;
-
-	-ms-filter: "progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678)";
-	filter: progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678);
-	}
-
-.leaflet-oldie .leaflet-control-zoom,
-.leaflet-oldie .leaflet-control-layers,
-.leaflet-oldie .leaflet-popup-content-wrapper,
-.leaflet-oldie .leaflet-popup-tip {
-	border: 1px solid #999;
-	}
-
-
-/* div icon */
-
-.leaflet-div-icon {
-	background: #fff;
-	border: 1px solid #666;
-	}
-
-
-/* Tooltip */
-/* Base styles for the element that has a tooltip */
-.leaflet-tooltip {
-	position: absolute;
-	padding: 6px;
-	background-color: #fff;
-	border: 1px solid #fff;
-	border-radius: 3px;
-	color: #222;
-	white-space: nowrap;
-	-webkit-user-select: none;
-	-moz-user-select: none;
-	-ms-user-select: none;
-	user-select: none;
-	pointer-events: none;
-	box-shadow: 0 1px 3px rgba(0,0,0,0.4);
-	}
-.leaflet-tooltip.leaflet-interactive {
-	cursor: pointer;
-	pointer-events: auto;
-	}
-.leaflet-tooltip-top:before,
-.leaflet-tooltip-bottom:before,
-.leaflet-tooltip-left:before,
-.leaflet-tooltip-right:before {
-	position: absolute;
-	pointer-events: none;
-	border: 6px solid transparent;
-	background: transparent;
-	content: "";
-	}
-
-/* Directions */
-
-.leaflet-tooltip-bottom {
-	margin-top: 6px;
-}
-.leaflet-tooltip-top {
-	margin-top: -6px;
-}
-.leaflet-tooltip-bottom:before,
-.leaflet-tooltip-top:before {
-	left: 50%;
-	margin-left: -6px;
-	}
-.leaflet-tooltip-top:before {
-	bottom: 0;
-	margin-bottom: -12px;
-	border-top-color: #fff;
-	}
-.leaflet-tooltip-bottom:before {
-	top: 0;
-	margin-top: -12px;
-	margin-left: -6px;
-	border-bottom-color: #fff;
-	}
-.leaflet-tooltip-left {
-	margin-left: -6px;
-}
-.leaflet-tooltip-right {
-	margin-left: 6px;
-}
-.leaflet-tooltip-left:before,
-.leaflet-tooltip-right:before {
-	top: 50%;
-	margin-top: -6px;
-	}
-.leaflet-tooltip-left:before {
-	right: 0;
-	margin-right: -12px;
-	border-left-color: #fff;
-	}
-.leaflet-tooltip-right:before {
-	left: 0;
-	margin-left: -12px;
-	border-right-color: #fff;
-	}
-
-/* Printing */
-
-@media print {
-	/* Prevent printers from removing background-images of controls. */
-	.leaflet-control {
-		-webkit-print-color-adjust: exact;
-		print-color-adjust: exact;
-		}
-	}
-
-body{margin:0;background:#f6f5f2}
-#ts{--ac:#b3402a;--ink:#1d2126;--mut:#6b7178;--line:#e3e0d9;--card:#fff;--ez:cubic-bezier(.2,.8,.2,1);font-family:'Manrope',system-ui,sans-serif;max-width:480px;margin:0 auto;padding:16px;color:var(--ink);font-size:14px;line-height:1.45}
-#ts .top{display:flex;gap:12px;align-items:center;margin-bottom:12px}
-#ts .logo{width:40px;height:40px;border-radius:10px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
-#ts .logo svg{width:24px;height:24px}
-#ts h1{font-size:22px;font-weight:800;margin:0;letter-spacing:-.3px}
-#ts .sub{margin:1px 0 0;color:var(--mut);font-size:12px}
-#ts .row{display:flex;gap:8px;align-items:center;margin:10px 0;flex-wrap:wrap}
-#ts button{font:inherit;font-size:14px;font-weight:600;padding:11px 16px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:#fff;min-height:44px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;transition:transform .12s var(--ez),background .15s var(--ez)}
-#ts button svg{width:16px;height:16px;flex:none}
-#ts button:active{transform:scale(.97)}
-#ts button.alt{background:#fff;color:var(--ink);border-color:var(--line)}
-#ts #go{background:var(--ac);border-color:var(--ac)}
-#ts select{font:inherit;font-size:14px;padding:10px;border-radius:10px;min-height:44px;max-width:100%;border:1px solid var(--line);background:#fff;color:var(--ink)}
-#ts .lbl{font-size:12px;color:var(--mut);width:100%}
-#ts .stat{font-size:13px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:#3c424a}
-#ts .prog{height:6px;background:#e9e6df;border-radius:99px;margin-top:12px;overflow:hidden}
-#ts #bar{height:100%;width:0;background:var(--ac);transition:width 1s var(--ez);border-radius:99px}
-#ts .pct{font-size:12px;color:var(--mut);margin:4px 0 8px}
-#ts .alert{background:var(--ac);color:#fff;border-radius:10px;padding:12px 14px;font-size:15px;font-weight:600;margin:10px 0}
-#ts svg#map{width:100%;height:auto;background:#eef0ea;border-radius:12px;margin:8px 0;border:1px solid var(--line)}
-#ts .pulse{opacity:.35;transform-box:fill-box;transform-origin:center;animation:tsp 1.6s var(--ez) infinite}
-@keyframes tsp{from{transform:scale(.6);opacity:.5}to{transform:scale(2.2);opacity:0}}
-#ts .hd{font-weight:700;margin:16px 0 8px;font-size:15px}
-#ts .card{border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;background:var(--card)}
-#ts .card.soon{border-color:var(--ac);box-shadow:inset 3px 0 0 var(--ac)}
-#ts .card .t{display:flex;justify-content:space-between;gap:8px;font-weight:700;align-items:flex-start;font-size:14px}
-#ts .card .tt{display:flex;gap:8px;align-items:center}
-#ts .ic{width:18px;height:18px;color:var(--ac);display:inline-flex;flex:none}
-#ts .ic svg{width:18px;height:18px}
-#ts .card .m{font-size:12px;color:var(--mut);margin-top:6px}
-#ts .pill{font-size:11px;font-weight:700;border-radius:6px;padding:3px 8px;background:#f0eee9;color:#3c424a;white-space:nowrap;letter-spacing:.4px;text-transform:uppercase}
-#ts .pill.r{background:#f3e4df;color:var(--ac)}
-#ts .note{font-size:12px;color:var(--mut);margin-top:16px}
-#ts .lt{font-size:11px;font-weight:600;border-radius:6px;padding:2px 7px;background:#f0eee9;color:#3c424a}
-#ts .lt.k{background:#26292e;color:#fff}
-#ts .lt.n{background:#26292e;color:#f2c94c}
-#ts .win1{margin:6px 0}
-#ts .win1 canvas{width:100%;height:auto;display:block;border:6px solid #26292e;border-radius:14px;background:#000}
-#ts .wswitch{display:flex;gap:8px;margin-top:8px}
-#ts .wswitch button{flex:1;background:#fff;color:var(--ink);border:1px solid var(--line);font-size:13px;padding:10px 6px}
-#ts .wswitch button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-#ts .tabs{display:flex;margin:4px 0 8px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-#ts .tabs button{flex:1;background:#fff;color:var(--ink);border:0;border-radius:0;font-size:13px;padding:10px 6px;min-height:40px}
-#ts .tabs button.on{background:var(--ink);color:#fff}
-#ts #panem{position:relative}
-#ts #mapbox{position:relative;overflow:clip;height:420px;border:6px solid #26292e;border-radius:14px;background:#141d28}
-#ts #lmap{position:absolute;left:0;top:0;right:0;bottom:0;background:#0b0d11}
-#ts .trr,#ts .pro{display:block;will-change:transform}
-#ts .trr{transform-origin:50% 50%}
-#ts .tgly{transform-box:view-box;transform-origin:50% 50%}
-#ts #zctl{position:absolute;top:10px;right:10px;z-index:600;display:flex;flex-direction:column;gap:6px}
-#ts #zctl button{width:40px;min-height:40px;padding:0;border-radius:10px;font-size:20px;font-weight:700;line-height:1;background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:0 1px 5px rgba(0,0,0,.3);justify-content:center}
-#ts .pin svg{display:block}
-#ts .pinp svg{animation:pinp 1.2s var(--ez) infinite alternate;transform-origin:50% 90%}
-@keyframes pinp{from{transform:scale(1)}to{transform:scale(1.25)}}
-#ts .leaflet-attribution-flag{display:none!important}
-#ts .darkbase{filter:invert(1) hue-rotate(180deg) saturate(.55) brightness(.92) contrast(.95)}
-#ts .whint{font-size:12px;color:var(--mut);margin-top:6px;min-height:16px;text-align:center}
-#ts .wvs{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:3px 8px;color:#fff;background:#8a8f96;margin-left:8px;letter-spacing:.4px}
-#ts .wvs.r{background:#1e7a4f}#ts .wvs.l{background:#b07d2b}#ts .wvs.s{background:var(--ac)}
-#ts #flw{position:absolute;right:16px;bottom:52px;z-index:600;font-size:13px;padding:9px 16px;box-shadow:0 1px 6px rgba(0,0,0,.4)}
-#ts #map{max-height:230px}
-#ts .leaflet-container{font-family:'Manrope',system-ui,sans-serif;font-size:12px}
-#ts [hidden]{display:none!important}
-</style><link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Train Sights · Bagmati Express 12577</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c24127' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='3' width='16' height='13' rx='2' fill='%2314171a' stroke='%2314171a'/%3E%3Cpath d='M4 10.5h16M12 3v7.5' stroke='%23fff'/%3E%3Cpath d='M8 21l2-3.5M16 21l-2-3.5' stroke='%23c24127'/%3E%3C/svg%3E">
+<meta name="description" content="Live window-side landmark guide and vector route map for Bagmati Express 12577 from Darbhanga to Mysuru.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<style>#ts .maplibregl-canvas{outline:none}#ts .maplibregl-ctrl-attrib{display:none!important}#ts .mk{display:block;will-change:transform}</style>
-</head><body><div id="ts">
-<header class="top"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="13" rx="2"/><path d="M4 10.5h16M12 3v7.5M8 21l2-3.5M16 21l-2-3.5"/><circle cx="8.5" cy="13.4" r=".7" fill="currentColor"/><circle cx="15.5" cy="13.4" r=".7" fill="currentColor"/></svg></span><div><h1>Train Sights</h1><p class="sub">Bagmati Express 12577 &middot; Darbhanga to Mysuru</p></div></header>
-<div class="row"><button id="go" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Start GPS</button><button id="mute" type="button" class="alt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> Alerts on</button></div>
-<div id="status" class="stat">Tap Start GPS and allow location. Keep this page open while you ride.</div>
-<div class="row"><label for="sim" class="lbl">No GPS? Last station passed:</label>
-<select id="sim"><option value="">Choose a station</option></select></div>
-<div class="prog"><div id="bar"></div></div><div id="pct" class="pct">Waiting for position</div>
-<div id="alert" class="alert" hidden></div>
-<div class="hd">Live view <span id="wv" class="wvs"></span></div>
-<div class="tabs"><button id="tabw" type="button" class="on">Window</button><button id="tabm" type="button">Map</button></div>
-<div id="panew" class="win1"><canvas id="wcv" width="360" height="300"></canvas>
-<div class="wswitch"><button id="wleft" type="button" class="on">Left window</button><button id="wright" type="button">Right window</button></div>
-<div id="whint" class="whint"></div></div>
-<div id="panem" hidden><div id="mapbox"><div id="lmap"></div><div id="zctl"><button id="zin" type="button" aria-label="Zoom in">+</button><button id="zout" type="button" aria-label="Zoom out">&minus;</button><button id="trk" type="button" aria-label="Track-up map (rotate with direction of travel)">N</button></div></div><div id="mapfb" hidden><svg id="map" viewBox="0 0 340 380" role="img" aria-label="Route map"></svg></div>
-<button id="flw" type="button" class="alt" hidden>Recenter</button>
-<div class="whint">Live map needs internet; offline a drawn route shows instead. Map data &copy; OpenStreetMap contributors &middot; Tiles: OpenFreeMap &copy; OpenMapTiles &middot; ODbL.</div></div>
-<div class="hd">Next sights</div>
-<div id="list"></div>
-<p class="note">Stations are a 2016 timetable snapshot (DataMeet, CC0); stops may differ today. Sights are real places verified against Wikipedia; their side and exact position are approximate. Timing follows your GPS speed. Works only while this page is open.</p>
+<style>
+:root{
+  --bg:#f3f1ec;
+  --surface:#ffffff;
+  --surface-2:#eae6dd;
+  --surface-3:#e2ddd2;
+  --ink:#14171a;
+  --ink-2:#454b54;
+  --mut:#737982;
+  --line:#ded9ce;
+  --line-strong:#ccc6b8;
+  --ac:#c24127;
+  --ac-hover:#a8361f;
+  --ac-soft:#fbeee9;
+  --left:#254b7c;
+  --left-soft:#ecf2f9;
+  --run:#157f4d;
+  --run-soft:#e7f5ee;
+  --slow:#a86814;
+  --slow-soft:#fbf2e4;
+  --dark-bg:#111419;
+  --dark-bezel:#1d2128;
+  --ez:cubic-bezier(.2,.8,.2,1);
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:'Manrope',system-ui,-apple-system,sans-serif;
+  --r-sm:8px;
+  --r-md:12px;
+  --r-lg:16px;
+  --r-xl:20px;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+
+#ts{max-width:1160px;margin:0 auto;padding:16px 16px 40px}
+
+/* Top Header */
+.topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 2px 8px rgba(20,23,26,.14)}
+.logo svg{width:22px;height:22px}
+.brand-txt{min-width:0}
+.title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h1{font-size:21px;font-weight:800;margin:0;letter-spacing:-.025em;line-height:1.15}
+.train-badge{font-family:var(--mono);font-size:11px;font-weight:600;padding:2px 7px;border-radius:6px;background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line-strong);letter-spacing:.02em}
+.sub{margin:2px 0 0;color:var(--mut);font-size:13px;font-weight:500}
+
+/* Action Controls */
+.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-size:13px;font-weight:600;padding:0 15px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:#fff;min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;transition:transform .12s var(--ez),background .15s var(--ez),border-color .15s var(--ez),box-shadow .15s var(--ez);white-space:nowrap}
+button svg{width:16px;height:16px;flex:none}
+button:hover{background:#262b31}
+button:active{transform:scale(.97)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.alt{background:var(--surface);color:var(--ink);border-color:var(--line-strong)}
+button.alt:hover{background:var(--surface-2);border-color:#b8b1a2}
+#go{background:var(--ac);border-color:var(--ac);box-shadow:0 2px 8px rgba(194,65,39,.24)}
+#go:hover{background:var(--ac-hover);border-color:var(--ac-hover)}
+#go.live{background:var(--run);border-color:var(--run);box-shadow:0 2px 8px rgba(21,127,77,.24)}
+
+.picker-wrap{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line-strong);border-radius:10px;padding:0 10px 0 12px;min-height:42px}
+.picker-wrap .lbl{font-size:12px;font-weight:600;color:var(--mut);white-space:nowrap}
+#sim{font:inherit;font-size:13px;font-weight:600;border:0;background:transparent;color:var(--ink);min-height:38px;max-width:190px;padding:4px 2px;cursor:pointer}
+
+/* Journey Progress Strip */
+.journey-strip{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px 16px;box-shadow:0 1px 3px rgba(20,23,26,.04)}
+.journey-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.route-ends{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+.code{font-family:var(--mono);font-size:11px;font-weight:600;padding:2px 6px;border-radius:5px;background:var(--surface-2);color:var(--ink-2)}
+.route-arrow{color:var(--mut);font-size:12px}
+.pct{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.prog{position:relative;height:7px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+#bar{height:100%;width:0;background:linear-gradient(90deg,var(--ac),#d95c3f);transition:width .9s var(--ez);border-radius:99px}
+
+/* Telemetry Grid */
+.telemetry{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.t-cell{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:11px 13px;min-width:0}
+.t-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin-bottom:3px}
+.t-val{font-size:13px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-sub{font-size:11.5px;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat-raw{margin-top:10px;font-size:12.5px;color:var(--ink-2);background:var(--surface-2);border-radius:var(--r-sm);padding:8px 12px;border:1px solid var(--line);display:none}
+.stat-raw.warn{display:block;background:var(--slow-soft);border-color:#e8cfa6;color:#6c4308;font-weight:600}
+
+/* Main Split Workspace */
+.workspace{display:grid;grid-template-columns:1fr;gap:18px;margin-top:16px;align-items:start}
+
+/* Panel Headers */
+.pane-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.pane-title{display:flex;align-items:center;gap:8px}
+.hd{font-size:15px;font-weight:800;letter-spacing:-.015em;margin:0}
+.wvs{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:11px;font-weight:600;border-radius:6px;padding:3px 8px;color:var(--ink-2);background:var(--surface-2);letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.wvs::before{content:"";width:6px;height:6px;border-radius:50%;background:#8a8f96;flex:none}
+.wvs.r{background:var(--run-soft);color:var(--run)}.wvs.r::before{background:var(--run)}
+.wvs.l{background:var(--slow-soft);color:var(--slow)}.wvs.l::before{background:var(--slow)}
+.wvs.s{background:var(--ac-soft);color:var(--ac)}.wvs.s::before{background:var(--ac)}
+
+/* Segmented Tabs */
+.tabs{display:inline-flex;padding:3px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;gap:2px}
+.tabs button{min-height:32px;padding:0 14px;border:0;border-radius:7px;background:transparent;color:var(--ink-2);font-size:12.5px;font-weight:700}
+.tabs button:hover{color:var(--ink);background:rgba(255,255,255,.5)}
+.tabs button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(20,23,26,.1)}
+
+/* Live Viewport Card */
+.viewport-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);padding:12px;box-shadow:0 2px 10px rgba(20,23,26,.05)}
+
+/* Window View */
+.win1{margin:0}
+.win-frame{position:relative;border-radius:14px;overflow:hidden;background:var(--dark-bg);border:4px solid var(--dark-bezel);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.win1 canvas{width:100%;height:auto;aspect-ratio:6/5;display:block;background:#0a0e1a}
+.win-hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;gap:8px}
+.hud-chip{font-family:var(--mono);font-size:10.5px;font-weight:600;padding:4px 8px;border-radius:6px;background:rgba(17,20,25,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:rgba(255,255,255,.9);border:1px solid rgba(255,255,255,.12);letter-spacing:.03em;text-transform:uppercase}
+
+.wswitch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.wswitch button{background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line);min-height:40px;font-size:13px;font-weight:700;border-radius:10px}
+.wswitch button:hover{background:var(--surface-3);color:var(--ink)}
+.wswitch button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.whint{font-size:12px;color:var(--mut);margin-top:8px;min-height:18px;text-align:center;font-weight:500}
+
+/* Map View */
+#mapbox{position:relative;overflow:clip;height:400px;border:4px solid var(--dark-bezel);border-radius:14px;background:#0b0d11}
+#lmap{position:absolute;inset:0;background:#0b0d11}
+.trr,.pro{display:block;will-change:transform}
+.trr{transform-origin:50% 50%}
+.tgly{transform-box:view-box;transform-origin:50% 50%}
+#zctl{position:absolute;top:10px;right:10px;z-index:600;display:flex;flex-direction:column;gap:6px}
+#zctl button{width:38px;min-height:38px;padding:0;border-radius:10px;font-size:18px;font-weight:700;line-height:1;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);color:var(--ink);border:1px solid rgba(0,0,0,.12);box-shadow:0 2px 8px rgba(0,0,0,.25);justify-content:center}
+#zctl button:hover{background:#fff}
+#zctl button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+#flw{position:absolute;right:14px;bottom:14px;z-index:600;font-size:12.5px;min-height:36px;padding:0 14px;border-radius:99px;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.pin svg{display:block}
+.pinp svg{animation:pinp 1.2s var(--ez) infinite alternate;transform-origin:50% 90%}
+@keyframes pinp{from{transform:scale(1)}to{transform:scale(1.25)}}
+.maplibregl-canvas{outline:none}
+.maplibregl-ctrl-attrib{display:none!important}
+.mk{display:block;will-change:transform}
+.maplibregl-popup-content{font-family:var(--sans);font-size:12.5px;font-weight:600;border-radius:10px;padding:8px 12px;color:var(--ink);box-shadow:0 6px 20px rgba(0,0,0,.25)}
+
+#mapfb{background:var(--surface-2);border-radius:12px;padding:10px;border:1px solid var(--line)}
+svg#map{width:100%;height:auto;max-height:280px;background:#eef0ea;border-radius:10px;display:block}
+.pulse{opacity:.35;transform-box:fill-box;transform-origin:center;animation:tsp 1.6s var(--ez) infinite}
+@keyframes tsp{from{transform:scale(.6);opacity:.5}to{transform:scale(2.2);opacity:0}}
+
+/* Alert Banner */
+.alert{background:var(--ac);color:#fff;border-radius:var(--r-md);padding:13px 15px;font-size:14px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 18px rgba(194,65,39,.28);animation:slideIn .25s var(--ez)}
+@keyframes slideIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+
+/* Sights Timeline List */
+.sights-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.count-pill{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--mut);background:var(--surface-2);padding:2px 8px;border-radius:99px;border:1px solid var(--line)}
+
+#list{display:flex;flex-direction:column;gap:10px}
+.card{position:relative;border:1px solid var(--line);border-radius:var(--r-lg);padding:14px 15px;background:var(--surface);transition:border-color .15s var(--ez),transform .15s var(--ez),box-shadow .15s var(--ez);cursor:pointer}
+.card:hover{border-color:var(--line-strong);transform:translateY(-1px);box-shadow:0 4px 12px rgba(20,23,26,.05)}
+.card.soon{border-color:var(--ac);background:linear-gradient(180deg,#fff 0%,var(--ac-soft) 100%);box-shadow:0 4px 14px rgba(194,65,39,.1)}
+.card .t{display:flex;justify-content:space-between;gap:10px;font-weight:700;align-items:flex-start;font-size:14.5px;line-height:1.35}
+.card .tt{display:flex;gap:9px;align-items:center;min-width:0}
+.ic{width:28px;height:28px;border-radius:8px;background:var(--ac-soft);color:var(--ac);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.ic svg{width:16px;height:16px}
+.card .m{font-size:12.5px;color:var(--ink-2);margin-top:8px;line-height:1.48}
+.card .meta-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:8px}
+.eta{font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+
+.pill{font-family:var(--mono);font-size:10.5px;font-weight:600;border-radius:6px;padding:3px 8px;background:var(--left-soft);color:var(--left);white-space:nowrap;letter-spacing:.03em;text-transform:uppercase;flex:none}
+.pill.r{background:var(--ac-soft);color:var(--ac)}
+.pill.b{background:var(--surface-2);color:var(--ink-2)}
+
+.lt{display:inline-flex;align-items:center;font-size:11px;font-weight:600;border-radius:6px;padding:2px 7px;background:var(--surface-2);color:var(--ink-2)}
+.lt.d{background:var(--run-soft);color:var(--run)}
+.lt.t{background:var(--slow-soft);color:var(--slow)}
+.lt.k{background:#23272e;color:#d6dbe2}
+.lt.n{background:#23272e;color:#f4ca54}
+
+.note{font-size:12px;color:var(--mut);margin-top:24px;padding-top:16px;border-top:1px solid var(--line);line-height:1.55}
+
+[hidden]{display:none!important}
+
+/* Desktop Split-Deck */
+@media(min-width:920px){
+  #ts{padding:22px 24px 48px}
+  h1{font-size:24px}
+  .workspace{grid-template-columns:minmax(0,1.25fr) minmax(340px,1fr);gap:24px}
+  .viewport-col{position:sticky;top:16px}
+  #mapbox{height:470px}
+}
+
+@media(max-width:640px){
+  .telemetry{grid-template-columns:1fr;gap:8px}
+  .actions{width:100%}
+  .picker-wrap{flex:1 1 100%;width:100%}
+  #sim{max-width:none;width:100%;flex:1}
+  #mapbox{height:350px}
+}
+</style>
+</head>
+<body>
+<div id="ts">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="13" rx="2"/><path d="M4 10.5h16M12 3v7.5M8 21l2-3.5M16 21l-2-3.5"/><circle cx="8.5" cy="13.4" r=".7" fill="currentColor"/><circle cx="15.5" cy="13.4" r=".7" fill="currentColor"/></svg>
+      </span>
+      <div class="brand-txt">
+        <div class="title-row">
+          <h1>Train Sights</h1>
+          <span class="train-badge">12577</span>
+        </div>
+        <p class="sub">Bagmati Express &middot; Darbhanga Jn to Mysuru Jn</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="go" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+        Start GPS
+      </button>
+      <button id="mute" type="button" class="alt">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        Alerts on
+      </button>
+      <div class="picker-wrap">
+        <label for="sim" class="lbl">Station</label>
+        <select id="sim"><option value="">Jump to station&hellip;</option></select>
+      </div>
+    </div>
+  </header>
+
+  <section class="journey-strip" aria-label="Journey progress">
+    <div class="journey-meta">
+      <div class="route-ends">
+        <span class="code">DBG</span>
+        <span>Darbhanga</span>
+        <span class="route-arrow">&rarr;</span>
+        <span class="code">MYS</span>
+        <span>Mysuru</span>
+      </div>
+      <div id="pct" class="pct">Waiting for position</div>
+    </div>
+    <div class="prog"><div id="bar"></div></div>
+    <div class="telemetry">
+      <div class="t-cell">
+        <div class="t-label">Tracking &amp; Speed</div>
+        <div id="t-speed" class="t-val">Standby</div>
+        <div id="t-mode" class="t-sub">Tap Start GPS or pick a station</div>
+      </div>
+      <div class="t-cell">
+        <div class="t-label">Next Major Station</div>
+        <div id="t-next" class="t-val">&mdash;</div>
+        <div id="t-next-sub" class="t-sub">Distance &amp; ETA appear when active</div>
+      </div>
+      <div class="t-cell">
+        <div class="t-label">Light Window</div>
+        <div id="t-light" class="t-val">&mdash;</div>
+        <div id="t-sun" class="t-sub">Solar elevation &amp; visibility</div>
+      </div>
+    </div>
+    <div id="status" class="stat-raw">Tap Start GPS and allow location. Keep this page open while you ride.</div>
+  </section>
+
+  <main class="workspace">
+    <section class="viewport-col" aria-label="Live train view">
+      <div class="pane-head">
+        <div class="pane-title">
+          <h2 class="hd">Live view</h2>
+          <span id="wv" class="wvs">Waiting for position</span>
+        </div>
+        <div class="tabs" role="tablist">
+          <button id="tabw" type="button" class="on" role="tab" aria-selected="true">Window</button>
+          <button id="tabm" type="button" role="tab" aria-selected="false">Map</button>
+        </div>
+      </div>
+
+      <div class="viewport-card">
+        <div id="panew" class="win1">
+          <div class="win-frame">
+            <canvas id="wcv" width="360" height="300"></canvas>
+            <div class="win-hud">
+              <span id="hud-side" class="hud-chip">&larr; Left Window</span>
+              <span id="hud-sky" class="hud-chip">Live Scenery</span>
+            </div>
+          </div>
+          <div class="wswitch">
+            <button id="wleft" type="button" class="on">&larr; Left window</button>
+            <button id="wright" type="button">Right window &rarr;</button>
+          </div>
+          <div id="whint" class="whint"></div>
+        </div>
+
+        <div id="panem" hidden>
+          <div id="mapbox">
+            <div id="lmap"></div>
+            <div id="zctl">
+              <button id="zin" type="button" aria-label="Zoom in">+</button>
+              <button id="zout" type="button" aria-label="Zoom out">&minus;</button>
+              <button id="trk" type="button" aria-label="Track-up map (rotate with direction of travel)">N</button>
+            </div>
+            <button id="flw" type="button" class="alt" hidden>Recenter</button>
+          </div>
+          <div id="mapfb" hidden>
+            <svg id="map" viewBox="0 0 340 380" role="img" aria-label="Route map"></svg>
+          </div>
+          <div class="whint">Vector map requires internet; offline shows a route schematic. Map &copy; OpenStreetMap &middot; OpenFreeMap.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sights-col" aria-label="Upcoming sights">
+      <div id="alert" class="alert" role="alert" hidden></div>
+      <div class="sights-head">
+        <h2 class="hd">Next sights</h2>
+        <span id="scount" class="count-pill">14 along route</span>
+      </div>
+      <div id="list"></div>
+    </section>
+  </main>
+
+  <footer class="note">
+    Stations are from a 2016 timetable snapshot (DataMeet, CC0); stops may differ today. Sights are real landmarks verified against Wikipedia; side and exact position are approximate. Timing adapts to your GPS speed and works while this page stays open.
+  </footer>
 </div>
+
 <script>
 (function(){
 var R=[["Darbhanga Jn",26.1571,85.9076,1],["Laheria Sarai",26.1106,85.9038,0],["Thalwara",26.0727,85.8975,0],["Haiaghat",26.0203,85.8782,0],["Rambhaddarpur",25.9772,85.8652,0],["Muktapur",25.8847,85.7956,0],["Samastipur Jn",25.8583,85.7874,1],["Ujiarpur",25.7804,85.7996,0],["Nazirganj",25.7243,85.8063,0],["Dalsingh Sarai",25.6647,85.8415,0],["Sathajagat",25.631,85.8678,0],["Bachwara Jn",25.5813,85.9001,1],["Teghra",25.511,85.9418,0],["Barauni Jn",25.4618,85.9887,1],["Garhara",25.4409,86.0053,0],["Simaria",25.4107,86.0137,0],["Rajendra Pul",25.3874,86.0105,0],["Aunta Halt",25.3804,85.9494,0],["Mokameh Jn",25.3919,85.913,1],["Mor",25.4303,85.8568,0],["Kanhaipur",25.4583,85.8385,0],["Memrakhabad",25.4725,85.8269,0],["Punarakh",25.4815,85.8038,0],["Barh",25.4616,85.7094,0],["Athmal Gola",25.453,85.6214,0],["Bakhtiyarpur Jn",25.4561,85.5296,1],["Teka Bigha Halt",25.465,85.4852,0],["Karauta",25.4686,85.4682,0],["Salim Pur Bihar",25.4736,85.4458,0],["Khusropur",25.4849,85.3873,0],["Hardas Bigha",25.4969,85.3277,0],["Fatwa",25.5014,85.3055,0],["Banka Ghat",25.547,85.2727,0],["Patna Saheb",25.5859,85.2309,0],["Gulzarbagh",25.5975,85.2052,0],["Rajendra Nagar Bihar",25.6034,85.1624,0],["Patna Jn",25.6026,85.1368,1],["Phulwari Sharif",25.5863,85.0794,0],["Danapur",25.5819,85.0446,0],["Neora",25.5746,84.9865,0],["Sadisopur",25.5662,84.917,0],["Bihta",25.5609,84.8741,0],["Koelwar",25.5687,84.7921,0],["Kulharia",25.5682,84.7578,0],["Ara",25.5489,84.6626,0],["Karisath",25.5495,84.5631,0],["Bihiya",25.5589,84.449,0],["Banahi",25.5613,84.3899,0],["Raghunathpur",25.5654,84.3052,0],["Twining Ganj",25.5688,84.218,0],["Dumraon",25.572,84.1439,0],["Baruna",25.5698,84.0892,0],["Buxar",25.5621,83.9822,0],["Chausa",25.4985,83.8963,0],["Barakalan",25.4915,83.8495,0],["Gahmar",25.4887,83.8044,0],["Karahia",25.4716,83.7714,0],["Bhadaura",25.4504,83.7384,0],["Usia Khas",25.4343,83.707,0],["Dildarnagar Jn",25.4194,83.6683,1],["Darauli",25.3938,83.6018,0],["Zamania",25.3739,83.5436,0],["Bahora Chandil",25.3649,83.4897,0],["Dheena",25.3544,83.4231,0],["Tulsi Ashram",25.3423,83.3512,0],["Sakaldiha",25.3315,83.2892,0],["Kuchman",25.3189,83.215,0],["Mughal Sarai Jn",25.2781,83.1193,1],["Jeonathpur",25.2314,83.0619,0],["Ahraura Road",25.1965,83.0189,0],["Kailahat",25.1552,82.9476,0],["Chunar",25.1034,82.8747,1],["Dagmagpur",25.0989,82.801,0],["Pahara",25.1198,82.7248,0],["Jhingura",25.1245,82.6513,0],["Mirzapur",25.1344,82.5699,1],["Vindhyachal",25.1608,82.502,0],["Birohe",25.1738,82.4497,0],["Gaipura",25.1605,82.3862,0],["Jigna",25.1579,82.3256,0],["Manda Road",25.1627,82.2367,0],["Unchdih",25.1924,82.1634,0],["Meja Road",25.2215,82.0893,0],["Bheerpur",25.265,81.9892,0],["Karchana",25.3137,81.9161,0],["Cheoki",25.3797,81.8649,0],["Iradatganj",25.3179,81.8193,0],["Jasra",25.28,81.7746,0],["Madaraha",25.2736,81.7643,0],["Lohgara",25.2504,81.7302,0],["Shankargarh",25.1813,81.619,0],["Majhiari",25.179,81.5188,0],["Bargarh",25.1643,81.4501,0],["Kataiya Dandi",25.1491,81.3985,0],["Dabhaura",25.1179,81.3031,0],["Panhai",25.0817,81.1895,0],["Manikpur Jn",25.0635,81.0937,1],["Bansapahar",25.0555,81.05,0],["Barahmuafi",25.0399,81.0099,0],["Markundi",25.0174,80.9471,0],["Tikaria",24.9954,80.8644,0],["Majhagawan",24.9134,80.8117,0],["Chitahra",24.8626,80.8429,0],["Khutaha",24.8022,80.8608,0],["Jaitwar",24.7402,80.8639,0],["Hati",24.6892,80.8433,0],["Sagma",24.6221,80.8283,0],["Satna",24.5686,80.8277,1],["Lagargawan",24.4642,80.8143,0],["Unchhera",24.3814,80.7946,0],["Maihar",24.2555,80.7631,0],["Bhadanpur",24.1681,80.6798,0],["Amdara Road",24.0995,80.5779,0],["Pakara Road",24.0512,80.5056,0],["Jukehi",23.9869,80.4324,0],["Patwara",23.9143,80.4137,0],["Katni",23.8334,80.4005,1],["Madhavnagar Roa",23.7866,80.3948,0],["Niwar",23.7205,80.3696,0],["Sansarpur",23.679,80.3473,0],["Sleemanabad Rd",23.6144,80.2852,0],["Dundi",23.5579,80.2167,0],["Sihora Road",23.4671,80.1103,0],["Gosalpur",23.3818,80.0592,0],["Deori",23.2984,80.0098,0],["Adhartal",23.2274,79.9723,0],["Jabalpur",23.1646,79.9509,1],["Madan Mahal",23.1595,79.9204,0],["Kachhpura",23.1688,79.9031,0],["Bheraghat",23.1698,79.7979,0],["Bhitoni",23.1427,79.674,0],["Bikrampur",23.0822,79.5863,0],["Shridham",23.0338,79.4844,0],["Karak Bel",22.9923,79.3413,0],["Belkhera",22.9819,79.2999,0],["Ghatpindrai",22.9527,79.2663,0],["Narsinghpur",22.9431,79.2144,0],["Kareli",22.9323,79.0668,0],["Karapgaon",22.9156,78.9845,0],["Bohani",22.9137,78.916,0],["Gadarwara",22.8995,78.7917,0],["Salichauka Road",22.8336,78.6763,0],["Junehta",22.7825,78.5961,0],["Bankhedi",22.7749,78.538,0],["Pipariya",22.7539,78.3545,1],["Sobhapur",22.7274,78.2919,0],["Sohagpur",22.6938,78.1943,0],["Guramkhedi",22.6822,78.0778,0],["Bagra Tawa",22.6307,77.9937,0],["Sontalai",22.613,77.9498,0],["Gurra",22.6321,77.8673,0],["Itarsi Jn",22.6083,77.7671,1],["Kiratgarh",22.5382,77.7725,0],["Saheli",22.4883,77.8198,0],["Kala Akhar",22.3945,77.8181,0],["Dhodra Mohar",22.2815,77.8752,0],["Barbatpur",22.197,77.9208,0],["Ghoradongri",22.1264,78.002,0],["Dharakhoh",22.0093,77.9499,0],["Maramjhiri",21.9461,77.883,0],["Betul",21.8964,77.9059,1],["Malkapur Road",21.9044,77.9675,0],["Barsali",21.9098,78.0314,0],["Amla Jn",21.9197,78.1232,1],["Jaulkhera",21.8385,78.2167,0],["Multai",21.7835,78.2628,0],["Hatna Pur",21.7619,78.3343,0],["Chichonda",21.7097,78.352,0],["Ghundankhapa",21.6551,78.4256,0],["Teegaon",21.637,78.4603,0],["Pandhurna",21.59,78.5254,0],["Darimeta",21.5368,78.5411,0],["Narkher",21.4687,78.5248,0],["Tinkheda",21.4077,78.5234,0],["Kalambha",21.3446,78.5584,0],["Katol",21.2632,78.5907,0],["Metpanjra",21.2692,78.6592,0],["Sonkhamb",21.2743,78.7256,0],["Kohli",21.2737,78.8076,0],["Kalmeshwar",21.2291,78.9159,0],["Bharatwada",21.2317,79.0171,0],["Godhani",21.211,79.0682,0],["Nagpur",21.1536,79.089,1],["Ajni",21.1269,79.0825,1],["Khapti",21.0493,79.0488,0],["Gumgaon",20.9936,79.0303,0],["Buti Bori",20.9185,79.0136,0],["Borkhedi",20.8602,78.9744,0],["Sindi",20.8164,78.8833,0],["Tuljapur",20.8007,78.8082,0],["Seloo Road",20.7766,78.7149,0],["Sevagram",20.7391,78.6192,0],["Bhugaon",20.6738,78.67,0],["Sonegaon",20.6293,78.7097,0],["Hinganghat",20.5426,78.8339,0],["Nagari",20.407,78.89,0],["Chikni Road",20.3258,78.9592,0],["Warora",20.2443,79.0099,0],["Majri Jn",20.1393,79.0435,1],["Bhandak",20.0843,79.1125,0],["Tadali",20.0348,79.1875,0],["Chandrapur",19.9601,79.3005,1],["Babupeth",19.9231,79.313,0],["Gondwanavisapur",19.8826,79.3287,0],["Balharshah",19.849,79.3486,1],["Manikgarh",19.7877,79.3985,0],["Wihirgaon",19.7251,79.4408,0],["Wirur",19.6413,79.4306,0],["Makudi",19.5926,79.4483,0],["Sirpur Town",19.4791,79.5604,0],["Sirpur Kagaznagar",19.3457,79.4892,0],["Asifabad Road",19.2567,79.4167,0],["Rechni Road",19.1405,79.4519,0],["Belampalli",19.0537,79.4863,0],["Mandamari",18.9713,79.4701,0],["Ravindrakhani",18.9366,79.4614,0],["Manchiryal",18.8787,79.4488,0],["Peddempet",18.8027,79.4268,0],["Ramgundam",18.7633,79.4351,0],["Raghavapuram",18.6812,79.4112,0],["Peddapalli",18.6138,79.3921,0],["Kottapalli",18.5403,79.4039,0],["Kolnur",18.4963,79.4199,0],["Odela",18.4566,79.4497,0],["Potkapalli",18.4291,79.4644,0],["Bisugirsharif",18.3481,79.4836,0],["Jamikunta",18.29,79.4769,0],["Uppal",18.1834,79.481,0],["Hasanparthi Rd",18.0783,79.5018,0],["Kazipet Town",17.9832,79.5177,0],["Warangal",17.9725,79.6049,1],["Chintalpalli",17.9149,79.7015,0],["Yelgur",17.8609,79.747,0],["Nekonda",17.7949,79.8046,0],["Intakanne",17.7275,79.8605,0],["Kesamudram",17.6863,79.8965,0],["Tadla Pusapalli",17.6263,79.9542,0],["Mahbubabad",17.5976,79.9998,0],["Gundratimadugu",17.5323,80.08,0],["Garla",17.4871,80.1392,0],["Dornakal Jn",17.446,80.1532,1],["Papatapalli",17.3737,80.1757,0],["Mallemadugu",17.3251,80.1606,0],["Khammam",17.2493,80.1385,1],["Pandillapalli",17.1719,80.1702,0],["Chinta Kani",17.1265,80.2013,0],["Nagalwancha",17.0743,80.2285,0],["Bona Kalu",17.0316,80.2615,0],["Motimari",16.9566,80.3209,0],["Madhira",16.9218,80.3668,0],["Tondalagopavaram",16.8683,80.4308,0],["Errupalem",16.8254,80.471,0],["Gangineni",16.7818,80.499,0],["Cheruvu Madhavaram",16.746,80.5188,0],["Kondapalli",16.6232,80.5467,0],["Rayanapad",16.5775,80.5629,0],["Vijayawada Jn",16.5183,80.6186,1],["Krishna Canal",16.4772,80.6046,0],["Kolanukonda",16.4482,80.6048,0],["Peddavadiapudi",16.4142,80.6126,0],["Chiluvur",16.3796,80.6169,0],["Duggirala",16.3276,80.6236,0],["Kolakalur",16.2952,80.6275,0],["Tenali Jn",16.2424,80.6404,1],["Tsunduru",16.1575,80.5865,0],["Modukuru",16.125,80.5838,0],["Nidubrolu",16.0679,80.5572,0],["Machavaram",16.0253,80.5415,0],["Appikatla",15.9704,80.5145,0],["Bapatla",15.9086,80.4684,1],["Stuartpuram",15.868,80.4069,0],["Ipurupalem",15.8519,80.3851,0],["Ipurupalem Halt",15.8523,80.3855,0],["Chirala",15.8308,80.3536,1],["Jandrapeta",15.8095,80.3337,0],["Vetapalemu",15.7834,80.3007,0],["Kotta Pandila Palli",15.7614,80.2819,0],["Kadavakuduru",15.7225,80.2573,0],["Chinna Ganjam",15.6895,80.2368,0],["Uppugunduru",15.6507,80.1945,0],["Raparla Halt",15.6192,80.1691,0],["Ammanabrolu",15.5964,80.1484,0],["Karavadi",15.553,80.1132,0],["Ongole",15.4981,80.0574,1],["Surareddipalem",15.4076,80.0457,0],["Tanguturu",15.3375,80.0335,0],["Singarayakonda",15.2531,80.0271,0],["Ulavapadu",15.1671,80.0134,0],["Tettu",15.0428,80.0058,0],["Kavali",14.916,79.9883,1],["S Venkteswrpalm",14.8067,79.9823,0],["Bitragunta",14.7686,79.9831,0],["Alluru Road",14.7105,79.989,0],["Talamanchi",14.6071,79.9982,0],["Kodavaluru",14.5643,79.9949,0],["Padugupadu",14.497,79.99,0],["Nellore",14.4606,79.9894,1],["Nellore South",14.4445,79.9835,0],["Vedayapalem",14.4045,79.9571,0],["Venkatachalam",14.3273,79.9273,0],["Manubolu",14.2266,79.8771,0],["Gudur Jn",14.1482,79.8451,1],["Odur",14.0722,79.8554,0],["Pedapariya",14.0215,79.8754,0],["Nayadupeta",13.9083,79.9009,0],["Doravari Chatram",13.8143,79.9513,0],["Polireddipalem",13.7595,79.98,0],["Sullurupeta",13.6965,80.0182,1],["Akkampet",13.6491,80.0189,0],["Tada",13.5879,80.0354,0],["Arambakkam",13.5327,80.0744,0],["Elavur",13.4584,80.1162,0],["Gummidipundi",13.4096,80.1234,0],["Kavaraippettai",13.3635,80.1469,0],["Ponneri",13.3323,80.1988,1],["Anuppambattu",13.3043,80.2308,0],["Minjur",13.282,80.2602,0],["Nandiyampakkam",13.2681,80.2758,0],["Attippattu",13.2612,80.2889,0],["Ennore",13.2182,80.3221,0],["Kathivakkam",13.2043,80.3167,0],["Wimco Nagar",13.1805,80.3058,0],["Tiruvottiyur",13.16,80.2965,0],["V.O.C. Nagar",13.1403,80.2875,0],["Tondiarpettai",13.1262,80.2809,0],["Korukkupet Jn",13.1205,80.2784,1],["Basin Bridge Jn",13.1024,80.2712,1],["Vyasarpadi Jeeva",13.1083,80.2569,0],["Perambur",13.107,80.2445,1],["Perambur Carriage Works",13.1072,80.2387,0],["Perambur Locomotive Works",13.1078,80.2251,0],["Villivakkam",13.1101,80.2096,0],["Korattur",13.1133,80.1841,0],["Pattaravkkam",13.1149,80.1667,0],["Ambattur",13.1143,80.1525,0],["Tirumullaivayil",13.1155,80.137,0],["Annanur",13.116,80.1267,0],["Avadi",13.1182,80.1005,0],["Hindu College",13.1185,80.0749,0],["Pattabiram",13.1193,80.0654,0],["Nemilicherry Halt",13.1216,80.0454,0],["Tiruninravur",13.1237,80.0269,0],["Veppampattu",13.1239,79.9987,0],["Sevvapet Road",13.125,79.9667,0],["Putlur Halt",13.1229,79.9371,0],["Tiruvallur",13.1158,79.9131,0],["Egattur Halt",13.1062,79.8841,0],["Kadambattur",13.0995,79.8622,0],["Senji Panambakkam",13.0939,79.8328,0],["Manur",13.096,79.8015,0],["Tiruvalangadu",13.0901,79.7631,0],["Mosur",13.0857,79.7188,0],["Puliyamangalam",13.0835,79.6862,0],["Arakkonam",13.0815,79.668,1],["Chitteri",13.0682,79.5979,0],["Anavardikhanpet",13.0505,79.5674,0],["Sholinghur",13.014,79.4846,0],["Thalangai",13.0037,79.4261,0],["Marudalam",12.9973,79.3993,0],["Walajah Road Jn",12.9707,79.3605,1],["Mukundarayapurm",12.9777,79.2891,0],["Tiruvalam",12.9748,79.2457,0],["Sevur",12.9718,79.1898,0],["Katpadi Jn",12.9727,79.1353,1],["Latteri",12.967,79.0653,0],["Virinchipuram",12.9613,79.0247,0],["Kavanur",12.9486,78.9693,0],["Gudiyattam",12.9375,78.9162,0],["Melalathur",12.9178,78.8754,0],["Valathoor",12.8895,78.8393,0],["Melpatti",12.8595,78.797,0],["Pachachakupam",12.8227,78.7574,0],["Ambur",12.7829,78.7213,0],["Vinnamangalam",12.7289,78.6787,0],["Vaniyambadi",12.6785,78.6217,0],["Kettandapatti",12.6265,78.5715,0],["Jolarpettai",12.5609,78.5778,1],["Somanayakkanpti",12.5749,78.5425,0],["Patchur",12.5867,78.4695,0],["Mulanur",12.6615,78.4064,0],["Kuppam",12.7468,78.3395,0],["Gudupulli",12.8037,78.2749,0],["Bisanattam",12.8426,78.2503,0],["Kamasamudram",12.8807,78.2001,0],["Bangarapet",12.9848,78.1782,1],["Tyakal",12.9841,78.0705,0],["Byatrayanhalli",13.002,77.9885,0],["Malur",12.9921,77.94,0],["Devangonthi",12.9856,77.8311,0],["Whitefield",12.9953,77.7613,0],["Krishnarajapuram",13.0005,77.674,0],["Baiyyappanahali",12.9902,77.6509,0],["Bangalore East",13.0015,77.6185,0],["Bangalore Cant",12.9937,77.5993,0],["Bangalore City Jn",12.9776,77.5681,1],["Kengeri",12.918,77.4843,0],["Hejjala",12.8483,77.4184,0],["Bidadi",12.8004,77.3903,0],["Ketohalli",12.7589,77.3355,0],["Ramanagaram",12.7201,77.2835,1],["Channapatna",12.6597,77.2038,1],["Maddur",12.6047,77.0495,0],["Hanakere",12.5656,76.9798,0],["Mandya",12.5292,76.8973,1],["Yeliyur",12.5106,76.8296,0],["Byadarahalli",12.502,76.7521,0],["Chandagirikopal",12.4852,76.7302,0],["Pandavapura",12.463,76.6814,0],["Shrirangapatna",12.4247,76.678,1],["Mysore Jn",12.3189,76.646,1]];
-var S=[{"n":"Rajendra Setu over the Ganga","k":"bridge","la":25.3874,"lo":86.0105,"d":"Opened in 1959, the first bridge to link north and south Bihar, carrying rail and road over the Ganga."},
-{"n":"Koilwar bridge over the Sone","k":"bridge","la":25.5687,"lo":84.7921,"d":"A 1.44 km span over the Sone river between Bihta and Ara."},
-{"n":"Chunar Fort","k":"fort","la":25.1291,"lo":82.8839,"d":"A hill fort above the Ganga, held in turn by Sher Shah Suri, the Mughals and the British. About 3 km north of the line after Chunar."},
-{"n":"Satpura hills and the Tawa river","k":"hill","la":22.6307,"lo":77.9937,"d":"The line climbs into the Satpura range after Pipariya: teak forest, then the Tawa river near Bagra Tawa."},
-{"n":"Wardha river at Balharshah","k":"river","la":19.849,"lo":79.3486,"d":"The line crosses the Wardha river just before Balharshah, near the Maharashtra-Telangana border."},
-{"n":"Khammam Fort","k":"fort","la":17.245,"lo":80.1467,"d":"A Kakatiya-era hill fort over a thousand years old, above the town as you pass Khammam."},
-{"n":"Krishna river and Prakasam Barrage","k":"bridge","la":16.5061,"lo":80.605,"d":"Crossing the Krishna beside the 1.2 km Prakasam Barrage, with the Kanaka Durga temple hill above Vijayawada."},
-{"n":"Krishna delta paddy country","k":"field","la":15.9086,"lo":80.4684,"d":"Flat delta farmland and irrigation canals between Tenali and Chirala."},
-{"n":"Penna river at Nellore","k":"river","la":14.4606,"lo":79.9894,"d":"The Penna (Pennar) river crossing just before Nellore."},
-{"n":"Pulicat lagoon, north end","k":"lake","la":13.7,"lo":80.12,"side":"l","d":"India's second-largest brackish-water lagoon after Chilika. Flamingos winter at the bird sanctuary on the far shore."},
-{"n":"Pulicat lagoon, south end","k":"lake","la":13.52,"lo":80.15,"side":"l","d":"The line hugs the lagoon's west shore here, with the Buckingham Canal alongside."},
-{"n":"Kosasthalaiyar river and Ennore creek","k":"river","la":13.2128,"lo":80.277,"night":1,"d":"One of Chennai's three rivers, meeting Ennore creek; port cranes and the basin skyline beyond. Still worth a look after dark."},
-{"n":"Palar river at Walajah","k":"river","la":12.9707,"lo":79.3605,"d":"The Palar crossing near Walajah Road: a wide sandy bed that fills only after rain."},
-{"n":"Srirangapatna and the Cauvery","k":"temple","la":12.4247,"lo":76.678,"d":"The line crosses the Cauvery onto the island town. The Ranganathaswamy temple and Tipu Sultan's fort stand beside the station; Ranganathittu Bird Sanctuary is just upstream."}];
+var S=[
+  {"n":"Rajendra Setu over the Ganga","k":"bridge","la":25.3874,"lo":86.0105,"d":"Opened in 1959, the first bridge to link north and south Bihar, carrying rail and road over the Ganga."},
+  {"n":"Koilwar bridge over the Sone","k":"bridge","la":25.5687,"lo":84.7921,"d":"A 1.44 km span over the Sone river between Bihta and Ara."},
+  {"n":"Chunar Fort","k":"fort","la":25.1291,"lo":82.8839,"d":"A hill fort above the Ganga, held in turn by Sher Shah Suri, the Mughals and the British. About 3 km north of the line after Chunar."},
+  {"n":"Satpura hills and the Tawa river","k":"hill","la":22.6307,"lo":77.9937,"d":"The line climbs into the Satpura range after Pipariya: teak forest, then the Tawa river near Bagra Tawa."},
+  {"n":"Wardha river at Balharshah","k":"river","la":19.849,"lo":79.3486,"d":"The line crosses the Wardha river just before Balharshah, near the Maharashtra-Telangana border."},
+  {"n":"Khammam Fort","k":"fort","la":17.245,"lo":80.1467,"d":"A Kakatiya-era hill fort over a thousand years old, above the town as you pass Khammam."},
+  {"n":"Krishna river and Prakasam Barrage","k":"bridge","la":16.5061,"lo":80.605,"d":"Crossing the Krishna beside the 1.2 km Prakasam Barrage, with the Kanaka Durga temple hill above Vijayawada."},
+  {"n":"Krishna delta paddy country","k":"field","la":15.9086,"lo":80.4684,"d":"Flat delta farmland and irrigation canals between Tenali and Chirala."},
+  {"n":"Penna river at Nellore","k":"river","la":14.4606,"lo":79.9894,"d":"The Penna (Pennar) river crossing just before Nellore."},
+  {"n":"Pulicat lagoon, north end","k":"lake","la":13.7,"lo":80.12,"side":"l","d":"India's second-largest brackish-water lagoon after Chilika. Flamingos winter at the bird sanctuary on the far shore."},
+  {"n":"Pulicat lagoon, south end","k":"lake","la":13.52,"lo":80.15,"side":"l","d":"The line hugs the lagoon's west shore here, with the Buckingham Canal alongside."},
+  {"n":"Kosasthalaiyar river and Ennore creek","k":"river","la":13.2128,"lo":80.277,"night":1,"d":"One of Chennai's three rivers, meeting Ennore creek; port cranes and the basin skyline beyond. Still worth a look after dark."},
+  {"n":"Palar river at Walajah","k":"river","la":12.9707,"lo":79.3605,"d":"The Palar crossing near Walajah Road: a wide sandy bed that fills only after rain."},
+  {"n":"Srirangapatna and the Cauvery","k":"temple","la":12.4247,"lo":76.678,"d":"The line crosses the Cauvery onto the island town. The Ranganathaswamy temple and Tipu Sultan's fort stand beside the station; Ranganathittu Bird Sanctuary is just upstream."}
+];
+
 var SVGO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">',SVGC='</svg>';
 var ICON={
-train:SVGO+'<rect x="4" y="3" width="16" height="13" rx="2"/><path d="M4 10.5h16M12 3v7.5M8 21l2-3.5M16 21l-2-3.5"/><circle cx="8.5" cy="13.4" r=".7" fill="currentColor"/><circle cx="15.5" cy="13.4" r=".7" fill="currentColor"/>'+SVGC,
-bell:SVGO+'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'+SVGC,
-bello:SVGO+'<path d="M8.7 3a6 6 0 0 1 9.3 5c0 4 1.3 6.6 2.4 8M6.2 6.6A6 6 0 0 0 6 8c0 7-3 9-3 9h13M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/>'+SVGC,
-gps:SVGO+'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'+SVGC,
-bridge:SVGO+'<path d="M2 18h20M5 18v-5a7 5 0 0 1 14 0v5M9 18v-3.5M15 18v-3.5M12 18v-4.5"/>'+SVGC,
-fort:SVGO+'<path d="M4 21V9l2 1.5L8 9l2 1.5L12 9l2 1.5L16 9l2 1.5L20 9v12"/><path d="M2 21h20M10 21v-4a2 2 0 0 1 4 0v4"/>'+SVGC,
-hill:SVGO+'<path d="m2 20 6-11 4 6.5L15 12l7 8z"/>'+SVGC,
-river:SVGO+'<path d="M2 7c2.5 0 2.5 2 5 2s2.5-2 5-2 2.5 2 5 2 2.5-2 5-2M2 12c2.5 0 2.5 2 5 2s2.5-2 5-2 2.5 2 5 2 2.5-2 5-2M2 17c2.5 0 2.5 2 5 2s2.5-2 5-2 2.5 2 5 2 2.5-2 5-2"/>'+SVGC,
-lake:SVGO+'<path d="M2 9c2.5 0 2.5 2 5 2s2.5-2 5-2 2.5 2 5 2 2.5-2 5-2M2 14c2.5 0 2.5 2 5 2s2.5-2 5-2 2.5 2 5 2 2.5-2 5-2"/><path d="M7 4c1-1.6 2-1.6 3 0"/>'+SVGC,
-temple:SVGO+'<path d="M12 3 4 8h16zM5 8v11M19 8v11M9.5 8v11M14.5 8v11M2 21h20M3 19h18"/>'+SVGC,
-field:SVGO+'<path d="M12 21v-9M12 12c-3 0-4.5-2-4.5-5 3 0 4.5 2 4.5 5zM12 12c3 0 4.5-2 4.5-5-3 0-4.5 2-4.5 5zM4 21h16"/>'+SVGC};
-var PIN='<div class="pro"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 21.5s-7.5-5.9-7.5-11.4a7.5 7.5 0 0 1 15 0c0 5.5-7.5 11.4-7.5 11.4z" fill="#b3402a" stroke="#fff" stroke-width="1.4"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg></div>';
-var TRN='<div class="trr"><svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy="15" r="13.5" fill="#1d2126" stroke="#fff" stroke-width="2"/><path d="M15 .6l4.4 6.6h-8.8z" fill="#b3402a" stroke="#fff" stroke-width="1"/><g class="tgly"><g fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" transform="translate(7.2,7.2) scale(.65)"><rect x="4" y="3" width="16" height="13" rx="2"/><path d="M4 10.5h16M12 3v7.5M8 21l2-3.5M16 21l-2-3.5"/><circle cx="8.5" cy="13.4" r="1" fill="#fff" stroke="none"/><circle cx="15.5" cy="13.4" r="1" fill="#fff" stroke="none"/></g></g></svg></div>';
+  train:SVGO+'<rect x="4" y="3" width="16" height="13" rx="2"/><path d="M4 10.5h16M12 3v7.5M8 21l2-3.5M16 21l-2-3.5"/><circle cx="8.5" cy="13.4" r=".7" fill="currentColor"/><circle cx="15.5" cy="13.4" r=".7" fill="currentColor"/>'+SVGC,
+  bell:SVGO+'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'+SVGC,
+  bello:SVGO+'<path d="M8.7 3a6 6 0 0 1 9.3 5c0 4 1.3 6.6 2.4 8M6.2 6.6A6 6 0 0 0 6 8c0 7-3 9-3 9h13M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="m2 2 20 20"/>'+SVGC,
+  gps:SVGO+'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'+SVGC,
+  bridge:SVGO+'<path d="M2 18h20M5 18v-5a7 5 0 0 1 14 0v5M9 18v-3.5M15 18v-3.5M12 18v-4.5"/>'+SVGC,
+  fort:SVGO+'<path d="M4 21V9l2 1.5L8 9l2 1.5L12 9l2 1.5L16 9l2 1.5L20 9v12"/><path d="M2 21h20M10 21v-4a2 2 0 0 1 4 0v4"/>'+SVGC,
+  hill:SVGO+'<path d="m2 20 6-11 4 6.5L15 12l7 8z"/>'+SVGC,
+  river:SVGO+'<path d="M2 7c2.5 0 2.5 2 5 2s2.5-2 5-2 2.5 2 5 2 2.5-2 5-2M2 12c2.5 0 2.5 2 5 2s2.5-2 5-2 2.5 2 5 2 2.5-2 5-2M2 17c2.5 0 2.5 2 5 2s2.5-2 5-2 2.5 2 5 2 2.5-2 5-2"/>'+SVGC,
+  lake:SVGO+'<path d="M2 9c2.5 0 2.5 2 5 2s2.5-2 5-2 2.5 2 5 2 2.5-2 5-2M2 14c2.5 0 2.5 2 5 2s2.5-2 5-2 2.5 2 5 2 2.5-2 5-2"/><path d="M7 4c1-1.6 2-1.6 3 0"/>'+SVGC,
+  temple:SVGO+'<path d="M12 3 4 8h16zM5 8v11M19 8v11M9.5 8v11M14.5 8v11M2 21h20M3 19h18"/>'+SVGC,
+  field:SVGO+'<path d="M12 21v-9M12 12c-3 0-4.5-2-4.5-5 3 0 4.5 2 4.5 5zM12 12c3 0 4.5-2 4.5-5-3 0-4.5 2-4.5 5zM4 21h16"/>'+SVGC
+};
+
+var PIN='<div class="pro"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 21.5s-7.5-5.9-7.5-11.4a7.5 7.5 0 0 1 15 0c0 5.5-7.5 11.4-7.5 11.4z" fill="#c24127" stroke="#fff" stroke-width="1.5"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg></div>';
+var TRN='<div class="trr"><svg width="32" height="32" viewBox="0 0 30 30"><circle cx="15" cy="15" r="13.5" fill="#14171a" stroke="#fff" stroke-width="2"/><path d="M15 .6l4.4 6.6h-8.8z" fill="#c24127" stroke="#fff" stroke-width="1"/><g class="tgly"><g fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" transform="translate(7.2,7.2) scale(.65)"><rect x="4" y="3" width="16" height="13" rx="2"/><path d="M4 10.5h16M12 3v7.5M8 21l2-3.5M16 21l-2-3.5"/><circle cx="8.5" cy="13.4" r="1" fill="#fff" stroke="none"/><circle cx="15.5" cy="13.4" r="1" fill="#fff" stroke="none"/></g></g></svg></div>';
+
 function rad(x){return x*Math.PI/180}
 var K=111.19;
 function loc(a,la,lo){return [(lo-a[2])*K*Math.cos(rad(a[1])),(la-a[1])*K]}
 var cum=[0],seg=[];
-for(var i=1;i<R.length;i++){var v=loc(R[i-1],R[i][1],R[i][2]);var sl=Math.hypot(v[0],v[1])||1e-6;seg.push({a:R[i-1],L:sl,dx:v[0]/sl,dy:v[1]/sl});cum.push(cum[i-1]+sl)}
-function proj(la,lo){var best=null;for(var i=0;i<seg.length;i++){var s=seg[i];var p=loc(s.a,la,lo);if(Math.abs(p[1])>300)continue;var t=p[0]*s.dx+p[1]*s.dy;t=Math.max(0,Math.min(s.L,t));var off=Math.hypot(p[0]-s.dx*t,p[1]-s.dy*t);if(!best||off<best.off){var cr=s.dx*p[1]-s.dy*p[0];best={along:cum[i]+t,off:off,left:cr>0}}}return best||{along:0,off:999,left:true}}
+for(var i=1;i<R.length;i++){
+  var v=loc(R[i-1],R[i][1],R[i][2]);
+  var sl=Math.hypot(v[0],v[1])||1e-6;
+  seg.push({a:R[i-1],L:sl,dx:v[0]/sl,dy:v[1]/sl});
+  cum.push(cum[i-1]+sl);
+}
+function proj(la,lo){
+  var best=null;
+  for(var i=0;i<seg.length;i++){
+    var s=seg[i];
+    var p=loc(s.a,la,lo);
+    if(Math.abs(p[1])>300)continue;
+    var t=p[0]*s.dx+p[1]*s.dy;
+    t=Math.max(0,Math.min(s.L,t));
+    var off=Math.hypot(p[0]-s.dx*t,p[1]-s.dy*t);
+    if(!best||off<best.off){
+      var cr=s.dx*p[1]-s.dy*p[0];
+      best={along:cum[i]+t,off:off,left:cr>0};
+    }
+  }
+  return best||{along:0,off:999,left:true};
+}
 S.forEach(function(s){var p=proj(s.la,s.lo);s.along=p.along;s.sd=s.side||(p.left?"l":"r")});
 R.forEach(function(r,i){r.along=cum[i]});
 var total=cum[cum.length-1];
 var $=function(id){return document.getElementById(id)};
-var sel=$("sim");R.forEach(function(r,i){if(r[3]){var o=document.createElement("option");o.value=i;o.textContent=r[0];sel.appendChild(o)}});
-function mapW(pos,al){var lo=0,hi=total;if(al!=null){lo=al-60;hi=al+150}
-var pts=[];R.forEach(function(r){if(r.along>=lo&&r.along<=hi)pts.push(r)});if(pts.length<2)pts=R;
-var la0=pts[0][1];var mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9;
-function pr(la,lo){return [lo*Math.cos(rad(la0)),la]}
-pts.forEach(function(r){var q=pr(r[1],r[2]);mnx=Math.min(mnx,q[0]);mxx=Math.max(mxx,q[0]);mny=Math.min(mny,q[1]);mxy=Math.max(mxy,q[1])});
-var pad=.05;mnx-=pad;mxx+=pad*3;mny-=pad;mxy+=pad;
-var sc=Math.min(280/(mxx-mnx),340/(mxy-mny));
-return function(la,lo){var q=pr(la,lo);return [30+(q[0]-mnx)*sc,360-(q[1]-mny)*sc]};}
-function drawMap(pos,al){var f=mapW(pos,al),lo=al!=null?al-60:0,hi=al!=null?al+150:total;var h='';
-h+='<polyline fill="none" stroke="#8a8f96" stroke-width="4" stroke-linejoin="round" points="'+R.filter(function(r){return r.along>=lo&&r.along<=hi}).map(function(r){var q=f(r[1],r[2]);return q[0].toFixed(1)+","+q[1].toFixed(1)}).join(" ")+'"/>';
-R.forEach(function(r){if(!r[3]||r.along<lo||r.along>hi)return;var q=f(r[1],r[2]);h+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="3" fill="#fff" stroke="#555"/><text x="'+(q[0]-6)+'" y="'+(q[1]+3)+'" font-size="9" fill="#444" text-anchor="end">'+r[0]+'</text>'});
-S.forEach(function(s){if(s.along<lo||s.along>hi)return;var q=f(s.la,s.lo);h+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="4.5" fill="#b3402a" stroke="#fff" stroke-width="1.5"/>'});
-if(pos){var q=f(pos.la,pos.lo);h+='<circle class="pulse" cx="'+q[0]+'" cy="'+q[1]+'" r="12" fill="#b3402a"/><circle cx="'+q[0]+'" cy="'+q[1]+'" r="7" fill="#b3402a" stroke="#fff" stroke-width="2"/>'}
-if(h!==window.__mh){window.__mh=h;$("map").innerHTML=h}}
 
-function elev(la,lo,ms){var d=new Date(ms);var n=ms/864e5+2440587.5-2451545.0;var mn=(280.46+0.9856474*n)%360;var g=rad((357.528+0.9856003*n)%360);var lam=rad(mn+1.915*Math.sin(g)+0.02*Math.sin(2*g));var eps=rad(23.439-4e-7*n);var dec=Math.asin(Math.sin(eps)*Math.sin(lam));var ra=Math.atan2(Math.cos(eps)*Math.sin(lam),Math.cos(lam));var gmst=rad((280.46061837+360.98564736629*n)%360);var H=gmst+rad(lo)-ra;return Math.asin(Math.sin(rad(la))*Math.sin(dec)+Math.cos(rad(la))*Math.cos(dec)*Math.cos(H))*180/Math.PI}
-function sunTimes(la,lo,ms){var off=5.5*36e5;var d0=Math.floor((ms+off)/864e5)*864e5-off;var rise=null,set=null,prev=elev(la,lo,d0);for(var m=1;m<=1440;m++){var e=elev(la,lo,d0+m*6e4);if(prev<-.83&&e>=-.83&&rise===null)rise=d0+m*6e4;if(prev>=-.83&&e<-.83&&set===null)set=d0+m*6e4;prev=e}return {rise:rise,set:set}}
+var sel=$("sim");
+R.forEach(function(r,i){
+  if(r[3]){
+    var o=document.createElement("option");
+    o.value=i;
+    o.textContent=r[0];
+    sel.appendChild(o);
+  }
+});
+
+function mapW(pos,al){
+  var lo=0,hi=total;
+  if(al!=null){lo=al-60;hi=al+150}
+  var pts=[];
+  R.forEach(function(r){if(r.along>=lo&&r.along<=hi)pts.push(r)});
+  if(pts.length<2)pts=R;
+  var la0=pts[0][1],mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9;
+  function pr(la,lo){return [lo*Math.cos(rad(la0)),la]}
+  pts.forEach(function(r){var q=pr(r[1],r[2]);mnx=Math.min(mnx,q[0]);mxx=Math.max(mxx,q[0]);mny=Math.min(mny,q[1]);mxy=Math.max(mxy,q[1])});
+  var pad=.05;mnx-=pad;mxx+=pad*3;mny-=pad;mxy+=pad;
+  var sc=Math.min(280/(mxx-mnx),340/(mxy-mny));
+  return function(la,lo){var q=pr(la,lo);return [30+(q[0]-mnx)*sc,360-(q[1]-mny)*sc]};
+}
+
+function drawMap(pos,al){
+  var f=mapW(pos,al),lo=al!=null?al-60:0,hi=al!=null?al+150:total;
+  var h='';
+  h+='<polyline fill="none" stroke="#8a8f96" stroke-width="4" stroke-linejoin="round" points="'+R.filter(function(r){return r.along>=lo&&r.along<=hi}).map(function(r){var q=f(r[1],r[2]);return q[0].toFixed(1)+","+q[1].toFixed(1)}).join(" ")+'"/>';
+  R.forEach(function(r){if(!r[3]||r.along<lo||r.along>hi)return;var q=f(r[1],r[2]);h+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="3" fill="#fff" stroke="#555"/><text x="'+(q[0]-6)+'" y="'+(q[1]+3)+'" font-size="9" fill="#444" text-anchor="end">'+r[0]+'</text>'});
+  S.forEach(function(s){if(s.along<lo||s.along>hi)return;var q=f(s.la,s.lo);h+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="4.5" fill="#c24127" stroke="#fff" stroke-width="1.5"/>'});
+  if(pos){var q=f(pos.la,pos.lo);h+='<circle class="pulse" cx="'+q[0]+'" cy="'+q[1]+'" r="12" fill="#c24127"/><circle cx="'+q[0]+'" cy="'+q[1]+'" r="7" fill="#c24127" stroke="#fff" stroke-width="2"/>'}
+  if(h!==window.__mh){window.__mh=h;$("map").innerHTML=h}
+}
+
+function elev(la,lo,ms){
+  var n=ms/864e5+2440587.5-2451545.0;
+  var mn=(280.46+0.9856474*n)%360;
+  var g=rad((357.528+0.9856003*n)%360);
+  var lam=rad(mn+1.915*Math.sin(g)+0.02*Math.sin(2*g));
+  var eps=rad(23.439-4e-7*n);
+  var dec=Math.asin(Math.sin(eps)*Math.sin(lam));
+  var ra=Math.atan2(Math.cos(eps)*Math.sin(lam),Math.cos(lam));
+  var gmst=rad((280.46061837+360.98564736629*n)%360);
+  var H=gmst+rad(lo)-ra;
+  return Math.asin(Math.sin(rad(la))*Math.sin(dec)+Math.cos(rad(la))*Math.cos(dec)*Math.cos(H))*180/Math.PI;
+}
+
+function sunTimes(la,lo,ms){
+  var off=5.5*36e5;
+  var d0=Math.floor((ms+off)/864e5)*864e5-off;
+  var rise=null,set=null,prev=elev(la,lo,d0);
+  for(var m=1;m<=1440;m++){
+    var e=elev(la,lo,d0+m*6e4);
+    if(prev<-.83&&e>=-.83&&rise===null)rise=d0+m*6e4;
+    if(prev>=-.83&&e<-.83&&set===null)set=d0+m*6e4;
+    prev=e;
+  }
+  return {rise:rise,set:set};
+}
+
 function lit(la,lo,ms){var e=elev(la,lo,ms);return e>-3?(e>6?2:1):0}
-var ST={along:0,la:13.8,lo:79.95,v:0,has:false};var speeds=[],sound=true,fired={},ac=null,mode="";
-function hm(ms){var d=new Date(ms);var h=d.getHours(),m=d.getMinutes();return (h%12||12)+":"+("0"+m).slice(-2)+(h<12?" am":" pm")}
-function beep(){try{if(navigator.vibrate)navigator.vibrate([300,150,300,150,300])}catch(e){}try{if(!ac)return;[0,.25,.5].forEach(function(t){var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.25;o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.15)})}catch(e){}}
-function pill(s){return '<span class="pill '+(s.sd==="r"?"r":s.sd==="b"?"b":"")+'">'+(s.sd==="l"?"LEFT side":s.sd==="r"?"RIGHT side":"both sides")+'</span>'}
-function lightTag(s,ms){var l=lit(s.la,s.lo,ms);if(s.night&&l===0)return ' <span class="lt n">worth a look after dark</span>';return l===2?' <span class="lt d">in daylight</span>':l===1?' <span class="lt t">dim light then</span>':' <span class="lt k">dark then, not visible</span>'}
-function card(s,soon,extra,ms){return '<div class="card'+(soon?" soon":"")+'"><div class="t"><span class="tt"><span class="ic">'+(ICON[s.k]||ICON.river)+'</span>'+s.n+'</span>'+pill(s)+'</div>'+(extra?'<div class="m">'+extra+'</div>':'')+(ms?'<div class="m">'+lightTag(s,ms)+'</div>':'')+'<div class="m">'+s.d+'</div></div>'}
-function cardStatic(s){return '<div class="card" data-s="'+s.n+'"><div class="t"><span class="tt"><span class="ic">'+(ICON[s.k]||ICON.river)+'</span>'+s.n+'</span>'+pill(s)+'</div><div class="m"><span class="eta"></span> <span class="ltw"></span></div><div class="m">'+s.d+'</div></div>'}
-function update(pos,kmh){var p=proj(pos.la,pos.lo);var v=kmh;if(v&&v>5){speeds.push(v);if(speeds.length>8)speeds.shift()}var sp=speeds.length?speeds.reduce(function(a,b){return a+b})/speeds.length:55;var est=!speeds.length;if(v&&v>2){if(ST.smv==null)ST.smv=v;ST.smv+=(v-ST.smv)*.06}var etaSp=ST.smv||sp;
-ST.along=p.along;ST.la=pos.la;ST.lo=pos.lo;ST.raw=(mode==="gps"?(v||0):sp);ST.hist=(ST.hist||[]);ST.hist.push(ST.raw);if(ST.hist.length>8)ST.hist.shift();ST.v=ST.raw/3.6;ST.t=window.__faket||Date.now();ST.has=true;ST.est=est;var nowt=Date.now();var pc=Math.max(0,Math.min(100,p.along/total*100));$("bar").style.width=pc+"%";$("pct").textContent=Math.round(pc)+"% of the way to Mysuru ("+Math.round(total-p.along)+" km left)";
-if(p.off>20)$("status").textContent="You are "+Math.round(p.off)+" km from this route line. Check the route or station choice.";
-else{var nx=R.filter(function(r){return r[3]&&r.along>p.along+.3})[0];$("status").textContent=(mode==="gps"?"Live GPS. ":"Manual position. ")+"Speed "+(est?"assumed ":"")+Math.round(sp)+" km/h. "+(nx?"Next big station: "+nx[0]+", "+Math.round(nx.along-p.along)+" km, "+hm(nowt+(nx.along-p.along)/etaSp*36e5)+".":"End of route.")}
-var st=sunTimes(pos.la,pos.lo,nowt);var sl=" "+(lit(pos.la,pos.lo,nowt)>0?"Daylight now. ":"Dark now. ")+(st.rise?"Sunrise "+hm(st.rise)+", ":"")+(st.set?"sunset "+hm(st.set)+".":"");$("status").textContent+=sl;
-var ahead=S.filter(function(s){return s.along>p.along-1}).sort(function(a,b){return a.along-b.along});
-var al=null;
-var ahead4=ahead.slice(0,4);
-var key=ahead4.map(function(s){return s.n}).join("|");
-if(key!==window.__lk){window.__lk=key;$("list").innerHTML=ahead4.length?ahead4.map(cardStatic).join(""):'<div class="card">No more sights on this route.</div>';window.__etaT=0;
-$("whint").textContent=ahead.length?("Next sight: "+ahead[0].n+" ("+(ahead[0].sd==="l"?"LEFT":ahead[0].sd==="r"?"RIGHT":"both")+" side)"):""}
-ahead.forEach(function(s){var d=s.along-p.along;var mins=Math.max(0,d/etaSp*60);var soon=d<8&&d>-1;if(soon&&!fired[s.n]){fired[s.n]=1;if(lit(s.la,s.lo,nowt+mins*6e4)>0||s.night)al=s}});
-var cards=$("list").children;var doTxt=nowt-(window.__etaT||0)>=10000;
-ahead4.forEach(function(s,i){var card=cards[i];if(!card)return;var et=card.querySelector(".eta");if(!et)return;
-var d=s.along-p.along;
-card.classList.toggle("soon",d<8&&d>-1&&lit(s.la,s.lo,nowt+Math.max(0,d/etaSp*60)*6e4)>0);
-if(doTxt||s.__lm==null){var mins=Math.max(0,d/etaSp*60);var rm=Math.round(mins);
-if(s.__lm==null||Math.abs(rm-s.__lm)>=1||Math.abs(d-(s.__ld||9e9))>=1||(d<1)!==!!s.__nw){s.__lm=rm;s.__ld=d;s.__nw=d<1;
-et.textContent=d<1?"Now":Math.round(d)+" km, in about "+rm+" min, around "+hm(nowt+mins*6e4);
-var lt=lightTag(s,nowt+Math.round(mins/5)*5*6e4);var lw=card.querySelector(".ltw");if(lw.__h!==lt){lw.__h=lt;lw.innerHTML=lt}}}});
-if(doTxt)window.__etaT=nowt;
-if(al){var a=$("alert");a.hidden=false;a.textContent="Coming up: "+al.n+" on the "+(al.sd==="l"?"LEFT":al.sd==="r"?"RIGHT":"both sides");if(sound)beep();if(al.sd==="l"||al.sd==="r")setSide(al.sd==="l"?-1:1,1);setTimeout(function(){a.hidden=true},25000)}
-mapTick(p);drawMap(pos,p.off>20?null:p.along)}
-$("go").onclick=function(){try{ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
-if(!navigator.geolocation){$("status").textContent="This browser has no GPS access. Use the station picker.";return}
-$("status").textContent="Waiting for GPS fix...";mode="gps";
-navigator.geolocation.watchPosition(function(g){mode="gps";if(g.coords.heading!=null&&!isNaN(g.coords.heading)&&g.coords.speed>1)ST.hdg=g.coords.heading;if(!window.__fix1){window.__fix1=1;if(!userTabbed)setTab(1)}update({la:g.coords.latitude,lo:g.coords.longitude},g.coords.speed!=null?g.coords.speed*3.6:0)},function(e){$("status").textContent="GPS not available here ("+e.message+"). Use the station picker below instead."},{enableHighAccuracy:true,maximumAge:2000,timeout:20000})};
-$("mute").onclick=function(){sound=!sound;this.innerHTML=(sound?ICON.bell:ICON.bello)+(sound?" Alerts on":" Alerts off")};
-var base=null;function posAt(a){a=Math.max(0,Math.min(total,a));for(var i=1;i<cum.length;i++){if(cum[i]>=a){var t=(a-cum[i-1])/((cum[i]-cum[i-1])||1);return {la:R[i-1][1]+(R[i][1]-R[i-1][1])*t,lo:R[i-1][2]+(R[i][2]-R[i-1][2])*t}}}return {la:R[R.length-1][1],lo:R[R.length-1][2]}}
-sel.onchange=function(){if(sel.value==="")return;var r=R[+sel.value];mode="manual";speeds=[];base={a:R[+sel.value].along,t:Date.now()};update({la:r[1],lo:r[2]},55)};
-setInterval(function(){if(mode==="manual"&&base){var a=base.a+(Date.now()-base.t)/36e5*55;update(posAt(a),55)}},4000);
+
+var ST={along:0,la:13.8,lo:79.95,v:0,has:false};
+var speeds=[],sound=true,fired={},ac=null,mode="";
+
+function hm(ms){
+  var d=new Date(ms);
+  var h=d.getHours(),m=d.getMinutes();
+  return (h%12||12)+":"+("0"+m).slice(-2)+(h<12?" am":" pm");
+}
+
+function beep(){
+  try{if(navigator.vibrate)navigator.vibrate([300,150,300,150,300])}catch(e){}
+  try{
+    if(!ac)return;
+    [0,.25,.5].forEach(function(t){
+      var o=ac.createOscillator(),g=ac.createGain();
+      o.frequency.value=880;g.gain.value=.25;
+      o.connect(g);g.connect(ac.destination);
+      o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.15);
+    });
+  }catch(e){}
+}
+
+function pill(s){
+  if(s.sd==="l")return '<span class="pill">&larr; Left side</span>';
+  if(s.sd==="r")return '<span class="pill r">Right side &rarr;</span>';
+  return '<span class="pill b">Both sides</span>';
+}
+
+function lightTag(s,ms){
+  var l=lit(s.la,s.lo,ms);
+  if(s.night&&l===0)return '<span class="lt n">Worth a look after dark</span>';
+  return l===2?'<span class="lt d">In daylight</span>':l===1?'<span class="lt t">Dim light then</span>':'<span class="lt k">Dark then, not visible</span>';
+}
+
+function card(s,soon,extra,ms){
+  return '<article class="card'+(soon?" soon":"")+'" data-s="'+s.n+'">'+
+    '<div class="t"><span class="tt"><span class="ic">'+(ICON[s.k]||ICON.river)+'</span><span>'+s.n+'</span></span>'+pill(s)+'</div>'+
+    (extra||ms?'<div class="meta-row">'+(extra?'<span class="eta">'+extra+'</span>':'')+(ms?lightTag(s,ms):'')+'</div>':'')+
+    '<div class="m">'+s.d+'</div></article>';
+}
+
+function cardStatic(s){
+  return '<article class="card" data-s="'+s.n+'">'+
+    '<div class="t"><span class="tt"><span class="ic">'+(ICON[s.k]||ICON.river)+'</span><span>'+s.n+'</span></span>'+pill(s)+'</div>'+
+    '<div class="meta-row"><span class="eta"></span><span class="ltw"></span></div>'+
+    '<div class="m">'+s.d+'</div></article>';
+}
+
+function update(pos,kmh){
+  var p=proj(pos.la,pos.lo);
+  var v=kmh;
+  if(v&&v>5){speeds.push(v);if(speeds.length>8)speeds.shift()}
+  var sp=speeds.length?speeds.reduce(function(a,b){return a+b})/speeds.length:55;
+  var est=!speeds.length;
+  if(v&&v>2){if(ST.smv==null)ST.smv=v;ST.smv+=(v-ST.smv)*.06}
+  var etaSp=ST.smv||sp;
+  ST.along=p.along;ST.la=pos.la;ST.lo=pos.lo;
+  ST.raw=(mode==="gps"?(v||0):sp);
+  ST.hist=(ST.hist||[]);ST.hist.push(ST.raw);if(ST.hist.length>8)ST.hist.shift();
+  ST.v=ST.raw/3.6;
+  ST.t=window.__faket||Date.now();
+  ST.has=true;ST.est=est;
+  var nowt=ST.t;
+  var pc=Math.max(0,Math.min(100,p.along/total*100));
+  $("bar").style.width=pc.toFixed(1)+"%";
+  $("pct").textContent=Math.round(pc)+"% · "+Math.round(total-p.along)+" km to Mysuru";
+
+  var statEl=$("status");
+  if(p.off>20){
+    statEl.textContent="You are "+Math.round(p.off)+" km from this route line. Check the route or station choice.";
+    statEl.classList.add("warn");
+    $("t-speed").textContent=Math.round(sp)+" km/h";
+    $("t-mode").textContent=(mode==="gps"?"Live GPS":"Manual sim")+" · Off route ("+Math.round(p.off)+" km)";
+    $("t-next").textContent="Off route";
+    $("t-next-sub").textContent="Choose a station to preview";
+  }else{
+    statEl.classList.remove("warn");
+    var nx=R.filter(function(r){return r[3]&&r.along>p.along+.3})[0];
+    statEl.textContent=(mode==="gps"?"Live GPS. ":"Manual position. ")+"Speed "+(est?"assumed ":"")+Math.round(sp)+" km/h. "+(nx?"Next big station: "+nx[0]+", "+Math.round(nx.along-p.along)+" km, "+hm(nowt+(nx.along-p.along)/etaSp*36e5)+".":"End of route.");
+    $("t-speed").textContent=Math.round(sp)+" km/h";
+    $("t-mode").textContent=(mode==="gps"?"Live GPS":"Simulated")+(est?" (assumed speed)":"");
+    if(nx){
+      var nd=Math.round(nx.along-p.along);
+      var neta=hm(nowt+(nx.along-p.along)/etaSp*36e5);
+      $("t-next").textContent=nx[0];
+      $("t-next-sub").textContent=nd+" km · ETA "+neta;
+    }else{
+      $("t-next").textContent="Mysuru Jn";
+      $("t-next-sub").textContent="End of route";
+    }
+  }
+
+  var st=sunTimes(pos.la,pos.lo,nowt);
+  var curLit=lit(pos.la,pos.lo,nowt);
+  $("t-light").textContent=curLit===2?"Daylight":curLit===1?"Twilight":"Night";
+  $("t-sun").textContent=(st.rise?"Rise "+hm(st.rise):"")+(st.rise&&st.set?" · ":"")+(st.set?"Set "+hm(st.set):"");
+  $("hud-sky").textContent=curLit===2?"Daylight":curLit===1?"Twilight":"Night";
+
+  var ahead=S.filter(function(s){return s.along>p.along-1}).sort(function(a,b){return a.along-b.along});
+  $("scount").textContent=ahead.length?ahead.length+" ahead":"Route complete";
+
+  var al=null;
+  var ahead4=ahead.slice(0,4);
+  var key=ahead4.map(function(s){return s.n}).join("|");
+  if(key!==window.__lk){
+    window.__lk=key;
+    $("list").innerHTML=ahead4.length?ahead4.map(cardStatic).join(""):'<div class="card">No more sights on this route.</div>';
+    window.__etaT=0;
+    $("whint").textContent=ahead.length?("Next sight: "+ahead[0].n+" ("+(ahead[0].sd==="l"?"LEFT":ahead[0].sd==="r"?"RIGHT":"both")+" side)"):"";
+  }
+
+  ahead.forEach(function(s){
+    var d=s.along-p.along;
+    var mins=Math.max(0,d/etaSp*60);
+    var soon=d<8&&d>-1;
+    if(soon&&!fired[s.n]){
+      fired[s.n]=1;
+      if(lit(s.la,s.lo,nowt+mins*6e4)>0||s.night)al=s;
+    }
+  });
+
+  var cards=$("list").children;
+  var doTxt=nowt-(window.__etaT||0)>=10000;
+  ahead4.forEach(function(s,i){
+    var cEl=cards[i];if(!cEl)return;
+    var et=cEl.querySelector(".eta");if(!et)return;
+    var d=s.along-p.along;
+    cEl.classList.toggle("soon",d<8&&d>-1&&lit(s.la,s.lo,nowt+Math.max(0,d/etaSp*60)*6e4)>0);
+    if(doTxt||s.__lm==null){
+      var mins=Math.max(0,d/etaSp*60),rm=Math.round(mins);
+      if(s.__lm==null||Math.abs(rm-s.__lm)>=1||Math.abs(d-(s.__ld||9e9))>=1||(d<1)!==!!s.__nw){
+        s.__lm=rm;s.__ld=d;s.__nw=d<1;
+        et.textContent=d<1?"Passing now":Math.round(d)+" km · ~"+rm+" min · "+hm(nowt+mins*6e4);
+        var lt=lightTag(s,nowt+Math.round(mins/5)*5*6e4);
+        var lw=cEl.querySelector(".ltw");
+        if(lw&&lw.__h!==lt){lw.__h=lt;lw.innerHTML=lt}
+      }
+    }
+  });
+  if(doTxt)window.__etaT=nowt;
+
+  if(al){
+    var a=$("alert");a.hidden=false;
+    a.innerHTML='<span class="ic" style="background:rgba(255,255,255,.2);color:#fff">'+(ICON[al.k]||ICON.river)+'</span><span>Coming up: '+al.n+' on the '+(al.sd==="l"?"LEFT":al.sd==="r"?"RIGHT":"both sides")+'</span>';
+    if(sound)beep();
+    if(al.sd==="l"||al.sd==="r")setSide(al.sd==="l"?-1:1,1);
+    setTimeout(function(){a.hidden=true},25000);
+  }
+  mapTick(p);
+  drawMap(pos,p.off>20?null:p.along);
+}
+
+$("go").onclick=function(){
+  try{ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  if(!navigator.geolocation){$("status").textContent="This browser has no GPS access. Use the station picker.";$("status").classList.add("warn");return}
+  $("status").textContent="Waiting for GPS fix...";$("status").classList.remove("warn");
+  mode="gps";
+  $("go").classList.add("live");
+  navigator.geolocation.watchPosition(function(g){
+    mode="gps";
+    if(g.coords.heading!=null&&!isNaN(g.coords.heading)&&g.coords.speed>1)ST.hdg=g.coords.heading;
+    if(!window.__fix1){window.__fix1=1;if(!userTabbed)setTab(1)}
+    update({la:g.coords.latitude,lo:g.coords.longitude},g.coords.speed!=null?g.coords.speed*3.6:0);
+  },function(e){
+    $("go").classList.remove("live");
+    $("status").textContent="GPS not available here ("+e.message+"). Use the station picker above instead.";
+    $("status").classList.add("warn");
+  },{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
+};
+
+$("mute").onclick=function(){
+  sound=!sound;
+  this.innerHTML=(sound?ICON.bell:ICON.bello)+(sound?" Alerts on":" Alerts off");
+};
+
+var base=null;
+function posAt(a){
+  a=Math.max(0,Math.min(total,a));
+  for(var i=1;i<cum.length;i++){
+    if(cum[i]>=a){
+      var t=(a-cum[i-1])/((cum[i]-cum[i-1])||1);
+      return {la:R[i-1][1]+(R[i][1]-R[i-1][1])*t,lo:R[i-1][2]+(R[i][2]-R[i-1][2])*t};
+    }
+  }
+  return {la:R[R.length-1][1],lo:R[R.length-1][2]};
+}
+
+sel.onchange=function(){
+  if(sel.value==="")return;
+  var r=R[+sel.value];
+  mode="manual";speeds=[];base={a:R[+sel.value].along,t:Date.now()};
+  $("go").classList.remove("live");
+  update({la:r[1],lo:r[2]},55);
+};
+
+setInterval(function(){
+  if(mode==="manual"&&base){
+    var a=base.a+(Date.now()-base.t)/36e5*55;
+    update(posAt(a),55);
+  }
+},4000);
+
 drawMap(null,null);
 $("list").innerHTML=S.slice().sort(function(a,b){return a.along-b.along}).map(function(s){return card(s,0,"",0)}).join("");
 
+$("list").addEventListener("click",function(ev){
+  var el=ev.target.closest(".card[data-s]");
+  if(!el)return;
+  var name=el.getAttribute("data-s");
+  var s=S.filter(function(x){return x.n===name})[0];
+  if(!s)return;
+  if(s.sd==="l"||s.sd==="r")setSide(s.sd==="l"?-1:1,1);
+  if(__ml){
+    setTab(1);
+    follow=false;
+    $("flw").hidden=false;
+    var pp=pinPos(s);
+    __ml.flyTo({center:[pp[1],pp[0]],zoom:13,duration:700});
+  }
+});
+
 var odo=0,lastT=Date.now(),vs=0,side=-1,cv=$("wcv"),cc=cv.getContext("2d");
-function setSide(s,quiet){side=s;$("wleft").className=s<0?"on":"";$("wright").className=s>0?"on":"";if(!quiet)$("whint").textContent=""}
+var W_LOG=360,H_LOG=300;
+function syncCanvasDPR(){
+  var dpr=Math.min(window.devicePixelRatio||1,2);
+  if(cv.width!==W_LOG*dpr||cv.height!==H_LOG*dpr){
+    cv.width=W_LOG*dpr;
+    cv.height=H_LOG*dpr;
+  }
+  cc.setTransform(dpr,0,0,dpr,0,0);
+}
+
+function setSide(s,quiet){
+  side=s;
+  $("wleft").className=s<0?"on":"";
+  $("wright").className=s>0?"on":"";
+  $("hud-side").textContent=s<0?"\u2190 Left Window":"Right Window \u2192";
+  if(!quiet)$("whint").textContent="";
+}
 $("wleft").onclick=function(){setSide(-1)};
 $("wright").onclick=function(){setSide(1)};
-function terr(la,lo){if(la>21.4&&la<23.3&&lo<79.6&&lo>77.6)return "hills";if(la>20.4&&la<22.4&&lo>77.5&&lo<78.6)return "forest";if(la>12.8&&la<17.6&&lo>78.2&&lo<80.8)return "paddy";return "plain"}
+
+function terr(la,lo){
+  if(la>21.4&&la<23.3&&lo<79.6&&lo>77.6)return "hills";
+  if(la>20.4&&la<22.4&&lo>77.5&&lo<78.6)return "forest";
+  if(la>12.8&&la<17.6&&lo>78.2&&lo<80.8)return "paddy";
+  return "plain";
+}
 function hash(n){var x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)}
 function wrap(v,m){return ((v%m)+m)%m}
-function sky(c,W,H,e,t){var g=c.createLinearGradient(0,0,0,H);
-if(e>10){g.addColorStop(0,"#3d8bd4");g.addColorStop(.5,"#7ab8e8");g.addColorStop(.78,"#cfeaf7");g.addColorStop(1,"#e6f2dc")}
-else if(e>0){g.addColorStop(0,"#4a6fb8");g.addColorStop(.45,"#c97b5a");g.addColorStop(.72,"#ff9e5e");g.addColorStop(1,"#ffd9a0")}
-else if(e>-6){g.addColorStop(0,"#2c2f6b");g.addColorStop(.55,"#7a4a8c");g.addColorStop(.8,"#d96a7c");g.addColorStop(1,"#ffab7a")}
-else{g.addColorStop(0,"#060a20");g.addColorStop(.7,"#101a3e");g.addColorStop(1,"#1d2a55")}
-c.fillStyle=g;c.fillRect(0,0,W,H);
-if(e<=-2){var sa=Math.min(1,(-e-2)/6);c.fillStyle="#fff";for(var i=0;i<70;i++){c.globalAlpha=sa*(.25+.75*hash(i+3));var sz=hash(i+9)>.86?2:1.2;c.fillRect(hash(i)*W,hash(i+50)*H*.52,sz,sz)}c.globalAlpha=1;
-var mx=W*.76,my=H*.15;c.fillStyle="#f4eeda";c.beginPath();c.arc(mx,my,13,0,7);c.fill();c.fillStyle="rgba(170,172,185,.55)";c.beginPath();c.arc(mx-4,my-3,2.8,0,7);c.arc(mx+5,my+4,2.1,0,7);c.arc(mx+2,my-6,1.6,0,7);c.fill();
-}
-else{var sx=W*(e>10?.28:.72),sy=H*(e>10?.15:.33);
 
-c.fillStyle=e>10?"#fff8c8":"#ffcf8a";c.beginPath();c.arc(sx,sy,e>10?16:21,0,7);c.fill()}
-for(var k=0;k<4;k++){var cx=wrap(hash(k+20)*W*2+odo*.06*side-t*(1+k*.35)*.5,W+180)-90;var cy=H*(.07+hash(k+31)*.22);var cs=.7+hash(k+5)*.9;var ca=(e>0?.8:.3)*.55;
-c.fillStyle="rgba(255,255,255,"+ca+")";c.beginPath();c.arc(cx,cy,15*cs,0,7);c.arc(cx+17*cs,cy+4*cs,11*cs,0,7);c.arc(cx-16*cs,cy+5*cs,10*cs,0,7);c.arc(cx+4*cs,cy-8*cs,11*cs,0,7);c.fill()}}
-function ridge(c,W,hy,off,col,amp,f1,f2,seed){c.fillStyle=col;c.beginPath();c.moveTo(-4,hy+2);
-for(var x=-4;x<=W+4;x+=4){var u=x+off;var h=amp*(.6+.4*Math.sin(u*f1+seed)+.28*Math.sin(u*f2+seed*2.7));c.lineTo(x,hy-h)}
-c.lineTo(W+4,hy+2);c.closePath();c.fill()}
-function treeB(c,x,y,s,col,trunk){c.fillStyle=trunk;c.fillRect(x-s*.05,y-s*.5,s*.1,s*.52);
-c.fillStyle=col;c.beginPath();c.arc(x,y-s*.66,s*.36,0,7);c.arc(x-s*.26,y-s*.5,s*.25,0,7);c.arc(x+s*.27,y-s*.52,s*.27,0,7);c.arc(x+s*.05,y-s*.86,s*.22,0,7);c.fill();
-c.fillStyle="rgba(255,255,255,.10)";c.beginPath();c.arc(x-s*.12,y-s*.78,s*.18,0,7);c.fill()}
-function palmB(c,x,y,s,col){c.strokeStyle="#6b543a";c.lineWidth=Math.max(1.5,s*.09);c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+s*.18,y-s*.5,x+s*.06,y-s*.9);c.stroke();
-c.strokeStyle=col;c.lineWidth=Math.max(1.2,s*.06);var tx=x+s*.06,ty=y-s*.9;
-for(var a=0;a<6;a++){var ang=.15+a*.5;c.beginPath();c.moveTo(tx,ty);c.quadraticCurveTo(tx+Math.cos(ang)*s*.45,ty-Math.sin(ang)*s*.3+s*.05,tx+Math.cos(ang)*s*.7,ty-Math.sin(ang)*s*.5+s*.34);c.stroke()}}
-function houseB(c,x,y,s,wall,roof,win){c.fillStyle=wall;c.fillRect(x,y-s*.55,s*1.1,s*.55);
-c.fillStyle=roof;c.beginPath();c.moveTo(x-s*.09,y-s*.55);c.lineTo(x+s*.55,y-s*.98);c.lineTo(x+s*1.19,y-s*.55);c.closePath();c.fill();
-c.fillStyle=win;c.fillRect(x+s*.14,y-s*.42,s*.2,s*.24);c.fillRect(x+s*.74,y-s*.42,s*.2,s*.24);
-c.fillStyle="#4a3626";c.fillRect(x+s*.44,y-s*.36,s*.22,s*.36)}
-function bushB(c,x,y,s,col){c.fillStyle=col;c.beginPath();c.arc(x,y-s*.3,s*.32,0,7);c.arc(x-s*.3,y-s*.12,s*.22,0,7);c.arc(x+s*.3,y-s*.14,s*.24,0,7);c.fill();
-c.fillRect(x-s*.52,y-s*.1,s*1.04,s*.12)}
+function sky(c,W,H,e,t){
+  var g=c.createLinearGradient(0,0,0,H);
+  if(e>10){g.addColorStop(0,"#3d8bd4");g.addColorStop(.5,"#7ab8e8");g.addColorStop(.78,"#cfeaf7");g.addColorStop(1,"#e6f2dc")}
+  else if(e>0){g.addColorStop(0,"#4a6fb8");g.addColorStop(.45,"#c97b5a");g.addColorStop(.72,"#ff9e5e");g.addColorStop(1,"#ffd9a0")}
+  else if(e>-6){g.addColorStop(0,"#2c2f6b");g.addColorStop(.55,"#7a4a8c");g.addColorStop(.8,"#d96a7c");g.addColorStop(1,"#ffab7a")}
+  else{g.addColorStop(0,"#060a20");g.addColorStop(.7,"#101a3e");g.addColorStop(1,"#1d2a55")}
+  c.fillStyle=g;c.fillRect(0,0,W,H);
+  if(e<=-2){
+    var sa=Math.min(1,(-e-2)/6);c.fillStyle="#fff";
+    for(var i=0;i<70;i++){c.globalAlpha=sa*(.25+.75*hash(i+3));var sz=hash(i+9)>.86?2:1.2;c.fillRect(hash(i)*W,hash(i+50)*H*.52,sz,sz)}
+    c.globalAlpha=1;
+    var mx=W*.76,my=H*.15;
+    c.fillStyle="#f4eeda";c.beginPath();c.arc(mx,my,13,0,7);c.fill();
+    c.fillStyle="rgba(170,172,185,.55)";c.beginPath();c.arc(mx-4,my-3,2.8,0,7);c.arc(mx+5,my+4,2.1,0,7);c.arc(mx+2,my-6,1.6,0,7);c.fill();
+  }else{
+    var sx=W*(e>10?.28:.72),sy=H*(e>10?.15:.33);
+    c.fillStyle=e>10?"#fff8c8":"#ffcf8a";c.beginPath();c.arc(sx,sy,e>10?16:21,0,7);c.fill();
+  }
+  for(var k=0;k<4;k++){
+    var cx=wrap(hash(k+20)*W*2+odo*.06*side-t*(1+k*.35)*.5,W+180)-90;
+    var cy=H*(.07+hash(k+31)*.22),cs=.7+hash(k+5)*.9,ca=(e>0?.8:.3)*.55;
+    c.fillStyle="rgba(255,255,255,"+ca+")";
+    c.beginPath();c.arc(cx,cy,15*cs,0,7);c.arc(cx+17*cs,cy+4*cs,11*cs,0,7);c.arc(cx-16*cs,cy+5*cs,10*cs,0,7);c.arc(cx+4*cs,cy-8*cs,11*cs,0,7);c.fill();
+  }
+}
+
+function ridge(c,W,hy,off,col,amp,f1,f2,seed){
+  c.fillStyle=col;c.beginPath();c.moveTo(-4,hy+2);
+  for(var x=-4;x<=W+4;x+=4){var u=x+off;var h=amp*(.6+.4*Math.sin(u*f1+seed)+.28*Math.sin(u*f2+seed*2.7));c.lineTo(x,hy-h)}
+  c.lineTo(W+4,hy+2);c.closePath();c.fill();
+}
+function treeB(c,x,y,s,col,trunk){
+  c.fillStyle=trunk;c.fillRect(x-s*.05,y-s*.5,s*.1,s*.52);
+  c.fillStyle=col;c.beginPath();c.arc(x,y-s*.66,s*.36,0,7);c.arc(x-s*.26,y-s*.5,s*.25,0,7);c.arc(x+s*.27,y-s*.52,s*.27,0,7);c.arc(x+s*.05,y-s*.86,s*.22,0,7);c.fill();
+  c.fillStyle="rgba(255,255,255,.10)";c.beginPath();c.arc(x-s*.12,y-s*.78,s*.18,0,7);c.fill();
+}
+function palmB(c,x,y,s,col){
+  c.strokeStyle="#6b543a";c.lineWidth=Math.max(1.5,s*.09);c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+s*.18,y-s*.5,x+s*.06,y-s*.9);c.stroke();
+  c.strokeStyle=col;c.lineWidth=Math.max(1.2,s*.06);var tx=x+s*.06,ty=y-s*.9;
+  for(var a=0;a<6;a++){var ang=.15+a*.5;c.beginPath();c.moveTo(tx,ty);c.quadraticCurveTo(tx+Math.cos(ang)*s*.45,ty-Math.sin(ang)*s*.3+s*.05,tx+Math.cos(ang)*s*.7,ty-Math.sin(ang)*s*.5+s*.34);c.stroke()}
+}
+function houseB(c,x,y,s,wall,roof,win){
+  c.fillStyle=wall;c.fillRect(x,y-s*.55,s*1.1,s*.55);
+  c.fillStyle=roof;c.beginPath();c.moveTo(x-s*.09,y-s*.55);c.lineTo(x+s*.55,y-s*.98);c.lineTo(x+s*1.19,y-s*.55);c.closePath();c.fill();
+  c.fillStyle=win;c.fillRect(x+s*.14,y-s*.42,s*.2,s*.24);c.fillRect(x+s*.74,y-s*.42,s*.2,s*.24);
+  c.fillStyle="#4a3626";c.fillRect(x+s*.44,y-s*.36,s*.22,s*.36);
+}
+function bushB(c,x,y,s,col){
+  c.fillStyle=col;c.beginPath();c.arc(x,y-s*.3,s*.32,0,7);c.arc(x-s*.3,y-s*.12,s*.22,0,7);c.arc(x+s*.3,y-s*.14,s*.24,0,7);c.fill();
+  c.fillRect(x-s*.52,y-s*.1,s*1.04,s*.12);
+}
 function lattice(off,spacing,span,fn){var c0=Math.floor(off/spacing);for(var i=-1;i<=span;i++){var cell=c0+i;var x=cell*spacing-off;fn(x,cell)}}
-function drawWin(){var c=cc,W=cv.width,H=cv.height;
-var t=ST.t||Date.now();var e=elev(ST.la,ST.lo,t);var night=e<=-6,dusk=e<=0&&!night;
-var dir=side,hy=Math.round(H*.56);
-var tr=terr(ST.la,ST.lo);
-var urban=ST.la>12.9&&ST.la<13.32&&ST.lo>80.14&&ST.lo<80.42;
-sky(c,W,H,e,t/1000);
-var o1=-odo*.12*dir,o2=-odo*.3*dir,o3=-odo*.9*dir,o3b=-odo*1.6*dir,o4=-odo*3.2*dir,o5=-odo*6*dir;
-var blur=Math.min(16,vs*.7);
-// far ridges
-var rA=tr==="hills"?58:tr==="forest"?40:18;
-ridge(c,W,hy,o1,night?"#0d1530":tr==="hills"?"#7d9b84":"#a4bfa6",rA,.021,.057,3);
-ridge(c,W,hy,o2,night?"#111c38":tr==="hills"?"#5f8261":tr==="forest"?"#4e7a52":"#8fb08a",rA*.62,.033,.091,11);
-// urban skyline instead of second ridge
-if(urban){c.fillStyle=night?"#0d142e":"#8fa3b5";lattice(o2,54,Math.ceil(W/54)+2,function(x,cell){var hh=18+hash(cell*3.1)*46;c.fillRect(x,hy-hh,34,hh);if(night){c.fillStyle="#ffd84d";for(var wn=0;wn<6;wn++){if(hash(cell*13+wn)>.5)c.fillRect(x+4+(wn%3)*10,hy-hh+6+Math.floor(wn/3)*12,4,5)}c.fillStyle="#0d142e"}})}
-// ground
-var gg=c.createLinearGradient(0,hy,0,H);
-if(night){gg.addColorStop(0,"#12231a");gg.addColorStop(1,"#0a140f")}
-else if(tr==="paddy"){gg.addColorStop(0,"#8fcb6b");gg.addColorStop(1,"#5da345")}
-else if(tr==="hills"||tr==="forest"){gg.addColorStop(0,"#5d8f52");gg.addColorStop(1,"#3c6b38")}
-else if(urban){gg.addColorStop(0,"#9aa78c");gg.addColorStop(1,"#7c8a70")}
-else{gg.addColorStop(0,"#a4c46e");gg.addColorStop(1,"#7fa552")}
-c.fillStyle=gg;c.fillRect(0,hy,W,H-hy);
-// water / sights feature scan
-var water=false,feats=[];S.forEach(function(s){var d=s.along-ST.along;if(Math.abs(d)<12&&(s.sd==="b"||(dir<0?s.sd==="l":s.sd==="r"))){if(/Pulicat|Kosasthal/i.test(s.n))water=true;feats.push([s,d])}});
-if(water){var wg=c.createLinearGradient(0,hy,0,H);wg.addColorStop(0,night?"#0e2c4c":e>0?"#63c3ea":"#7a9fc0");wg.addColorStop(1,night?"#081a30":"#2a8fc0");c.fillStyle=wg;c.fillRect(0,hy+6,W,H-hy-64);
-c.fillStyle=night?"#0a1f38":"#4d90b5";c.fillRect(0,hy+2,W,5);
-c.strokeStyle=night?"rgba(160,200,240,.35)":"rgba(255,255,255,.55)";c.lineWidth=1.2;
-lattice(o3,46,Math.ceil(W/46)+2,function(x,cell){var yy=hy+18+hash(cell*3)* (H-hy-96);c.beginPath();c.moveTo(x,yy);c.lineTo(x+13,yy);c.stroke()});
-// birds
-c.strokeStyle=night?"#233":"#2a3a45";c.lineWidth=1.4;
-lattice(o1*.5,180,3,function(x,cell){var by=hy-14-hash(cell*7)*30;c.beginPath();c.arc(x-4,by,4,3.4,5.9);c.arc(x+4,by,4,3.5,6.1);c.stroke()});
-// boat
-lattice(o2,760,2,function(x,cell){if(hash(cell*5)>.35){var by=hy+30+hash(cell*11)*40;c.fillStyle=night?"#101820":"#5a4632";c.beginPath();c.moveTo(x,by);c.lineTo(x+26,by);c.lineTo(x+21,by+6);c.lineTo(x+5,by+6);c.closePath();c.fill();c.strokeStyle=night?"#101820":"#5a4632";c.lineWidth=1.5;c.beginPath();c.moveTo(x+13,by);c.lineTo(x+13,by-14);c.stroke();c.fillStyle=night?"#223":"#e8ddc8";c.beginPath();c.moveTo(x+14,by-14);c.lineTo(x+22,by-2);c.lineTo(x+14,by-2);c.closePath();c.fill()}})}
-// field rows
-if(!water&&tr==="paddy"){c.strokeStyle=night?"#14261a":"rgba(70,140,60,.5)";c.lineWidth=1.4;for(var rr=0;rr<5;rr++){var y0=hy+14+rr*rr*3.1;c.beginPath();c.moveTo(0,y0);c.quadraticCurveTo(W/2,y0+3,W,y0);c.stroke()}}
-if(!water&&tr==="plain"){c.strokeStyle=night?"#152a1c":"rgba(110,150,70,.55)";c.lineWidth=1.2;lattice(o3,14,Math.ceil(W/14)+2,function(x){c.beginPath();c.moveTo(x,hy+8);c.lineTo(x-2,hy+2);c.stroke()})}
-// mid tree line
-lattice(o3,86,Math.ceil(W/86)+3,function(x,cell){var r=hash(cell*7.13);if(r>.78||water&&r>.45)return;var s=17+r*16;var by=hy+10+hash(cell*3.7)*14;
-var col=night?"#0e2016":tr==="hills"||tr==="forest"?(r>.5?"#2e5c33":"#3a6b3c"):r>.5?"#3f7a3e":"#55924a";
-if(tr==="paddy"&&r<.4)palmB(c,x,by+16,s*1.15,night?"#0e2016":"#2e6b34");
-else if(tr==="hills"&&r<.35){c.fillStyle=col;c.beginPath();c.moveTo(x,by-s*.9);c.lineTo(x-s*.34,by);c.lineTo(x+s*.34,by);c.closePath();c.fill();c.fillStyle="#4a3b2e";c.fillRect(x-1.5,by,3,6)}
-else treeB(c,x,by+16,s,col,night?"#0a140d":"#5a4632")});
-// houses
-if(!water)lattice(o3b,240,Math.ceil(W/240)+3,function(x,cell){var r=hash(cell*9.31);if(r>.58)return;var s=20+hash(cell*4.2)*12;var by=hy+30+hash(cell*6.1)*22;
-var walls=night?["#3a3f52","#43495e","#37404e"]:["#e8e0d2","#ddd2c0","#ece5d8","#d9cfbc"];var roofs=night?["#232838","#2a2330"]:["#8a6152","#6e5a4c","#7d6852","#655448"];
-var win=night?(hash(cell*17)>.4?"#ffd84d":"#1a2030"):"#3a2c20";
-houseB(c,x,by,s,walls[cell&3],roofs[cell%roofs.length],win);
-if(r<.22)houseB(c,x+s*1.5,by+6,s*.8,walls[(cell+1)&3],roofs[(cell+1)%roofs.length],win)});
-// sight markers
-c.textBaseline="middle";
-feats.forEach(function(f){var s=f[0],d=f[1];var K=(W/2+40)/5;var x=W/2+(dir<0?1:-1)*d*K;if(x<-60||x>W+60)return;
-var dim=night&&!s.night;c.globalAlpha=dim?.4:1;
-c.strokeStyle="#c93a55";c.lineWidth=2;c.beginPath();c.moveTo(x,hy-4);c.lineTo(x,hy-52);c.stroke();
-c.fillStyle="rgba(255,255,255,.94)";c.beginPath();c.arc(x,hy-64,17,0,7);c.fill();c.strokeStyle="#c93a55";c.lineWidth=2;c.stroke();
-c.fillStyle="#b3402a";c.beginPath();c.arc(x,hy-64,5.5,0,7);c.fill();c.fillStyle="#fff";c.beginPath();c.arc(x,hy-64,2,0,7);c.fill();
-if(Math.abs(x-W/2)<W*.46){var nm=s.n.length>30?s.n.slice(0,28)+"..":s.n;c.font="bold 11px system-ui";var tw=c.measureText(nm).width;var lx=Math.max(tw/2+8,Math.min(W-tw/2-8,x));
-c.fillStyle="rgba(29,42,53,.85)";c.beginPath();c.roundRect(lx-tw/2-6,hy+8,tw+12,17,8);c.fill();
-c.fillStyle="#fff";c.fillText(nm,lx,hy+17)}
-c.globalAlpha=1});c.textAlign="start";
-// near bushes with motion blur
-lattice(o4,74,Math.ceil(W/74)+3,function(x,cell){var r=hash(cell*5.7);if(r>.7)return;var s=10+r*12;var by=H-38-hash(cell*2.3)*26;
-var col=night?"#0a1810":r>.5?"#2c5228":"#38632f";
-if(blur>2){c.globalAlpha=.14;bushB(c,x-dir*blur,by,s,col);c.globalAlpha=.3;bushB(c,x-dir*blur*.5,by,s,col);c.globalAlpha=1}
-bushB(c,x,by,s,col)});
-// grass tufts
-c.strokeStyle=night?"#0c1c12":"#4a7a38";c.lineWidth=1.3;lattice(o4*1.3,22,Math.ceil(W/22)+2,function(x,cell){var gy=H-30-hash(cell*8)*18;c.beginPath();c.moveTo(x,gy);c.lineTo(x-2,gy-6);c.moveTo(x+2,gy);c.lineTo(x+3,gy-7);c.moveTo(x+4,gy);c.lineTo(x+7,gy-5);c.stroke()});
-// electric poles + wires
-var pxs=[];lattice(o4,190,Math.ceil(W/190)+3,function(x,cell){pxs.push(x)});
-c.strokeStyle=night?"#060a08":"#3a2e24";c.lineWidth=3;
-pxs.forEach(function(x){if(blur>2){c.globalAlpha=.15;c.beginPath();c.moveTo(x-dir*blur,hy+6);c.lineTo(x-dir*blur,H-30);c.stroke();c.globalAlpha=1}
-c.beginPath();c.moveTo(x,hy+6);c.lineTo(x,H-30);c.stroke();
-c.lineWidth=2;c.beginPath();c.moveTo(x-9,hy+16);c.lineTo(x+9,hy+16);c.stroke();c.lineWidth=3});
-c.strokeStyle=night?"#0a0e0c":"#2c221a";c.lineWidth=1;
-for(var pi=0;pi<pxs.length-1;pi++){var xa=pxs[pi],xb=pxs[pi+1];c.beginPath();c.moveTo(xa-9,hy+16);c.quadraticCurveTo((xa+xb)/2,hy+26,xb-9,hy+16);c.stroke();c.beginPath();c.moveTo(xa+9,hy+16);c.quadraticCurveTo((xa+xb)/2,hy+26,xb+9,hy+16);c.stroke()}
-// track bed
-c.fillStyle=night?"#12161c":"#6e6257";c.fillRect(0,H-30,W,30);
-c.fillStyle=night?"#1c2129":"#5a5045";for(var g2=0;g2<40;g2++){c.fillRect(hash(g2)*W,H-28+hash(g2+40)*24,2,2)}
-c.fillStyle=night?"#2a2620":"#4c4238";
-lattice(o5,11,Math.ceil(W/11)+3,function(x){if(blur>3){c.globalAlpha=.2;c.fillRect(x-dir*blur,H-24,7,14);c.globalAlpha=1}c.fillRect(x,H-24,7,14)});
-c.fillStyle=night?"#777":"#d5d5d5";c.fillRect(0,H-19,W,3);c.fillRect(0,H-8,W,3);
-c.fillStyle="rgba(255,255,255,.35)";c.fillRect(0,H-19,W,1);c.fillRect(0,H-8,W,1);
-// light mood overlays
-if(dusk){c.fillStyle="rgba(255,110,50,.10)";c.fillRect(0,0,W,H)}
-if(night){c.fillStyle="rgba(5,8,26,.40)";c.fillRect(0,0,W,H)}
-// glass reflection + vignette
-var gl=c.createLinearGradient(0,0,W,H);gl.addColorStop(0,"rgba(255,255,255,.16)");gl.addColorStop(.3,"rgba(255,255,255,0)");c.fillStyle=gl;c.fillRect(0,0,W,H);
-var vg=c.createRadialGradient(W/2,H/2,H*.42,W/2,H/2,H*.95);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.28)");c.fillStyle=vg;c.fillRect(0,0,W,H)}
-function frame(){var now=Date.now();var dt=Math.min(.1,(now-lastT)/1000);lastT=now;vs+=((ST.has?ST.v:0)-vs)*Math.min(1,dt*2);odo+=vs*dt;
-drawWin();
-var kv=vs*3.6,mx=Math.max.apply(0,ST.hist||[0]);var lab,cl;
-if(!ST.has){lab="Waiting for position";cl="w"}else if(kv<3){lab="STOPPED";cl="s"}else if(kv<30||(mx>0&&kv<mx*.75)){lab="SLOWING";cl="l"}else{lab="RUNNING";cl="r"}
-var wv=$("wv");wv.className="wvs "+cl;wv.textContent=lab+(ST.has?" · "+Math.round(kv)+" km/h"+(mode==="manual"?" (assumed)":""):"");
-if(LM&&ST.has&&!$("panem").hidden){
-if(follow&&!window.__touch){if(!window.__dz){window.__dz=1;LM.stop();lockView(16)}
-var tla=ST.sla||ST.la,tlo=ST.slo||ST.lo;
-if(!window.__zanim){var cp=LM.latLngToContainerPoint([tla,tlo]),sz=LM.getSize();
-if(Math.hypot(cp.x-sz.x/2,cp.y-sz.y/2)>80)LM.setView([tla,tlo],undefined,{animate:false})}}
-var th=ST.hdg!=null?ST.hdg:routeHdg(ST.along);if(window.__chdg==null)window.__chdg=th;
-var dh=((th-window.__chdg+540)%360)-180;window.__chdg=(window.__chdg+dh*Math.min(1,dt*2.5)+360)%360;
-if(__ml&&!window.__padok){window.__padok=1;__ml.setPadding({top:Math.round($("mapbox").clientHeight*.18),bottom:0,left:0,right:0})};
-rotMarkers(window.__chdg)}
-requestAnimationFrame(frame)}
+
+function drawWin(){
+  syncCanvasDPR();
+  var c=cc,W=W_LOG,H=H_LOG;
+  var t=ST.t||Date.now(),e=elev(ST.la,ST.lo,t),night=e<=-6,dusk=e<=0&&!night;
+  var dir=side,hy=Math.round(H*.56),tr=terr(ST.la,ST.lo);
+  var urban=ST.la>12.9&&ST.la<13.32&&ST.lo>80.14&&ST.lo<80.42;
+  sky(c,W,H,e,t/1000);
+  var o1=-odo*.12*dir,o2=-odo*.3*dir,o3=-odo*.9*dir,o3b=-odo*1.6*dir,o4=-odo*3.2*dir,o5=-odo*6*dir;
+  var blur=Math.min(16,vs*.7);
+  var rA=tr==="hills"?58:tr==="forest"?40:18;
+  ridge(c,W,hy,o1,night?"#0d1530":tr==="hills"?"#7d9b84":"#a4bfa6",rA,.021,.057,3);
+  ridge(c,W,hy,o2,night?"#111c38":tr==="hills"?"#5f8261":tr==="forest"?"#4e7a52":"#8fb08a",rA*.62,.033,.091,11);
+  if(urban){
+    c.fillStyle=night?"#0d142e":"#8fa3b5";
+    lattice(o2,54,Math.ceil(W/54)+2,function(x,cell){
+      var hh=18+hash(cell*3.1)*46;c.fillRect(x,hy-hh,34,hh);
+      if(night){c.fillStyle="#ffd84d";for(var wn=0;wn<6;wn++){if(hash(cell*13+wn)>.5)c.fillRect(x+4+(wn%3)*10,hy-hh+6+Math.floor(wn/3)*12,4,5)}c.fillStyle="#0d142e"}
+    });
+  }
+  var gg=c.createLinearGradient(0,hy,0,H);
+  if(night){gg.addColorStop(0,"#12231a");gg.addColorStop(1,"#0a140f")}
+  else if(tr==="paddy"){gg.addColorStop(0,"#8fcb6b");gg.addColorStop(1,"#5da345")}
+  else if(tr==="hills"||tr==="forest"){gg.addColorStop(0,"#5d8f52");gg.addColorStop(1,"#3c6b38")}
+  else if(urban){gg.addColorStop(0,"#9aa78c");gg.addColorStop(1,"#7c8a70")}
+  else{gg.addColorStop(0,"#a4c46e");gg.addColorStop(1,"#7fa552")}
+  c.fillStyle=gg;c.fillRect(0,hy,W,H-hy);
+
+  var water=false,feats=[];
+  S.forEach(function(s){var d=s.along-ST.along;if(Math.abs(d)<12&&(s.sd==="b"||(dir<0?s.sd==="l":s.sd==="r"))){if(/Pulicat|Kosasthal/i.test(s.n))water=true;feats.push([s,d])}});
+  if(water){
+    var wg=c.createLinearGradient(0,hy,0,H);wg.addColorStop(0,night?"#0e2c4c":e>0?"#63c3ea":"#7a9fc0");wg.addColorStop(1,night?"#081a30":"#2a8fc0");
+    c.fillStyle=wg;c.fillRect(0,hy+6,W,H-hy-64);
+    c.fillStyle=night?"#0a1f38":"#4d90b5";c.fillRect(0,hy+2,W,5);
+    c.strokeStyle=night?"rgba(160,200,240,.35)":"rgba(255,255,255,.55)";c.lineWidth=1.2;
+    lattice(o3,46,Math.ceil(W/46)+2,function(x,cell){var yy=hy+18+hash(cell*3)*(H-hy-96);c.beginPath();c.moveTo(x,yy);c.lineTo(x+13,yy);c.stroke()});
+    c.strokeStyle=night?"#233":"#2a3a45";c.lineWidth=1.4;
+    lattice(o1*.5,180,3,function(x,cell){var by=hy-14-hash(cell*7)*30;c.beginPath();c.arc(x-4,by,4,3.4,5.9);c.arc(x+4,by,4,3.5,6.1);c.stroke()});
+    lattice(o2,760,2,function(x,cell){if(hash(cell*5)>.35){var by=hy+30+hash(cell*11)*40;c.fillStyle=night?"#101820":"#5a4632";c.beginPath();c.moveTo(x,by);c.lineTo(x+26,by);c.lineTo(x+21,by+6);c.lineTo(x+5,by+6);c.closePath();c.fill();c.strokeStyle=night?"#101820":"#5a4632";c.lineWidth=1.5;c.beginPath();c.moveTo(x+13,by);c.lineTo(x+13,by-14);c.stroke();c.fillStyle=night?"#223":"#e8ddc8";c.beginPath();c.moveTo(x+14,by-14);c.lineTo(x+22,by-2);c.lineTo(x+14,by-2);c.closePath();c.fill()}});
+  }
+  if(!water&&tr==="paddy"){c.strokeStyle=night?"#14261a":"rgba(70,140,60,.5)";c.lineWidth=1.4;for(var rr=0;rr<5;rr++){var y0=hy+14+rr*rr*3.1;c.beginPath();c.moveTo(0,y0);c.quadraticCurveTo(W/2,y0+3,W,y0);c.stroke()}}
+  if(!water&&tr==="plain"){c.strokeStyle=night?"#152a1c":"rgba(110,150,70,.55)";c.lineWidth=1.2;lattice(o3,14,Math.ceil(W/14)+2,function(x){c.beginPath();c.moveTo(x,hy+8);c.lineTo(x-2,hy+2);c.stroke()})}
+
+  lattice(o3,86,Math.ceil(W/86)+3,function(x,cell){
+    var r=hash(cell*7.13);if(r>.78||water&&r>.45)return;
+    var s=17+r*16,by=hy+10+hash(cell*3.7)*14;
+    var col=night?"#0e2016":tr==="hills"||tr==="forest"?(r>.5?"#2e5c33":"#3a6b3c"):r>.5?"#3f7a3e":"#55924a";
+    if(tr==="paddy"&&r<.4)palmB(c,x,by+16,s*1.15,night?"#0e2016":"#2e6b34");
+    else if(tr==="hills"&&r<.35){c.fillStyle=col;c.beginPath();c.moveTo(x,by-s*.9);c.lineTo(x-s*.34,by);c.lineTo(x+s*.34,by);c.closePath();c.fill();c.fillStyle="#4a3b2e";c.fillRect(x-1.5,by,3,6)}
+    else treeB(c,x,by+16,s,col,night?"#0a140d":"#5a4632");
+  });
+
+  if(!water)lattice(o3b,240,Math.ceil(W/240)+3,function(x,cell){
+    var r=hash(cell*9.31);if(r>.58)return;
+    var s=20+hash(cell*4.2)*12,by=hy+30+hash(cell*6.1)*22;
+    var walls=night?["#3a3f52","#43495e","#37404e"]:["#e8e0d2","#ddd2c0","#ece5d8","#d9cfbc"];
+    var roofs=night?["#232838","#2a2330"]:["#8a6152","#6e5a4c","#7d6852","#655448"];
+    var win=night?(hash(cell*17)>.4?"#ffd84d":"#1a2030"):"#3a2c20";
+    houseB(c,x,by,s,walls[cell&3],roofs[cell%roofs.length],win);
+    if(r<.22)houseB(c,x+s*1.5,by+6,s*.8,walls[(cell+1)&3],roofs[(cell+1)%roofs.length],win);
+  });
+
+  c.textBaseline="middle";c.textAlign="center";
+  feats.forEach(function(f){
+    var s=f[0],d=f[1],K=(W/2+40)/5,x=W/2+(dir<0?1:-1)*d*K;
+    if(x<-60||x>W+60)return;
+    var dim=night&&!s.night;c.globalAlpha=dim?.4:1;
+    c.strokeStyle="#c24127";c.lineWidth=2;c.beginPath();c.moveTo(x,hy-4);c.lineTo(x,hy-52);c.stroke();
+    c.fillStyle="rgba(255,255,255,.96)";c.beginPath();c.arc(x,hy-64,17,0,7);c.fill();c.strokeStyle="#c24127";c.lineWidth=2;c.stroke();
+    c.fillStyle="#c24127";c.beginPath();c.arc(x,hy-64,5.5,0,7);c.fill();c.fillStyle="#fff";c.beginPath();c.arc(x,hy-64,2,0,7);c.fill();
+    if(Math.abs(x-W/2)<W*.46){
+      var nm=s.n.length>30?s.n.slice(0,28)+"..":s.n;
+      c.font="700 11px Manrope,system-ui,sans-serif";
+      var tw=c.measureText(nm).width;
+      var lx=Math.max(tw/2+10,Math.min(W-tw/2-10,x));
+      c.fillStyle="rgba(20,23,26,.86)";c.beginPath();c.roundRect(lx-tw/2-8,hy+7,tw+16,20,8);c.fill();
+      c.fillStyle="#fff";c.fillText(nm,lx,hy+17.5);
+    }
+    c.globalAlpha=1;
+  });
+  c.textAlign="start";
+
+  lattice(o4,74,Math.ceil(W/74)+3,function(x,cell){
+    var r=hash(cell*5.7);if(r>.7)return;
+    var s=10+r*12,by=H-38-hash(cell*2.3)*26,col=night?"#0a1810":r>.5?"#2c5228":"#38632f";
+    if(blur>2){c.globalAlpha=.14;bushB(c,x-dir*blur,by,s,col);c.globalAlpha=.3;bushB(c,x-dir*blur*.5,by,s,col);c.globalAlpha=1}
+    bushB(c,x,by,s,col);
+  });
+
+  c.strokeStyle=night?"#0c1c12":"#4a7a38";c.lineWidth=1.3;
+  lattice(o4*1.3,22,Math.ceil(W/22)+2,function(x,cell){var gy=H-30-hash(cell*8)*18;c.beginPath();c.moveTo(x,gy);c.lineTo(x-2,gy-6);c.moveTo(x+2,gy);c.lineTo(x+3,gy-7);c.moveTo(x+4,gy);c.lineTo(x+7,gy-5);c.stroke()});
+
+  var pxs=[];lattice(o4,190,Math.ceil(W/190)+3,function(x){pxs.push(x)});
+  c.strokeStyle=night?"#060a08":"#3a2e24";c.lineWidth=3;
+  pxs.forEach(function(x){
+    if(blur>2){c.globalAlpha=.15;c.beginPath();c.moveTo(x-dir*blur,hy+6);c.lineTo(x-dir*blur,H-30);c.stroke();c.globalAlpha=1}
+    c.beginPath();c.moveTo(x,hy+6);c.lineTo(x,H-30);c.stroke();
+    c.lineWidth=2;c.beginPath();c.moveTo(x-9,hy+16);c.lineTo(x+9,hy+16);c.stroke();c.lineWidth=3;
+  });
+  c.strokeStyle=night?"#0a0e0c":"#2c221a";c.lineWidth=1;
+  for(var pi=0;pi<pxs.length-1;pi++){
+    var xa=pxs[pi],xb=pxs[pi+1];
+    c.beginPath();c.moveTo(xa-9,hy+16);c.quadraticCurveTo((xa+xb)/2,hy+26,xb-9,hy+16);c.stroke();
+    c.beginPath();c.moveTo(xa+9,hy+16);c.quadraticCurveTo((xa+xb)/2,hy+26,xb+9,hy+16);c.stroke();
+  }
+
+  c.fillStyle=night?"#12161c":"#6e6257";c.fillRect(0,H-30,W,30);
+  c.fillStyle=night?"#1c2129":"#5a5045";for(var g2=0;g2<40;g2++){c.fillRect(hash(g2)*W,H-28+hash(g2+40)*24,2,2)}
+  c.fillStyle=night?"#2a2620":"#4c4238";
+  lattice(o5,11,Math.ceil(W/11)+3,function(x){if(blur>3){c.globalAlpha=.2;c.fillRect(x-dir*blur,H-24,7,14);c.globalAlpha=1}c.fillRect(x,H-24,7,14)});
+  c.fillStyle=night?"#777":"#d5d5d5";c.fillRect(0,H-19,W,3);c.fillRect(0,H-8,W,3);
+  c.fillStyle="rgba(255,255,255,.35)";c.fillRect(0,H-19,W,1);c.fillRect(0,H-8,W,1);
+
+  if(dusk){c.fillStyle="rgba(255,110,50,.10)";c.fillRect(0,0,W,H)}
+  if(night){c.fillStyle="rgba(5,8,26,.40)";c.fillRect(0,0,W,H)}
+  var gl=c.createLinearGradient(0,0,W,H);gl.addColorStop(0,"rgba(255,255,255,.16)");gl.addColorStop(.3,"rgba(255,255,255,0)");c.fillStyle=gl;c.fillRect(0,0,W,H);
+  var vg=c.createRadialGradient(W/2,H/2,H*.42,W/2,H/2,H*.95);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.28)");c.fillStyle=vg;c.fillRect(0,0,W,H);
+}
+
+function frame(){
+  var now=Date.now(),dt=Math.min(.1,(now-lastT)/1000);lastT=now;
+  vs+=((ST.has?ST.v:0)-vs)*Math.min(1,dt*2);
+  odo+=vs*dt;
+  drawWin();
+  var kv=vs*3.6,mx=Math.max.apply(0,ST.hist||[0]),lab,cl;
+  if(!ST.has){lab="Waiting for position";cl="w"}
+  else if(kv<3){lab="STOPPED";cl="s"}
+  else if(kv<30||(mx>0&&kv<mx*.75)){lab="SLOWING";cl="l"}
+  else{lab="RUNNING";cl="r"}
+  var wv=$("wv");wv.className="wvs "+cl;
+  wv.textContent=lab+(ST.has?" · "+Math.round(kv)+" km/h"+(mode==="manual"?" (sim)":""):"");
+
+  if(LM&&ST.has&&!$("panem").hidden){
+    if(follow&&!window.__touch){
+      if(!window.__dz){window.__dz=1;LM.stop();lockView(16)}
+      var tla=ST.sla||ST.la,tlo=ST.slo||ST.lo;
+      if(!window.__zanim){
+        var cp=LM.latLngToContainerPoint([tla,tlo]),sz=LM.getSize();
+        if(Math.hypot(cp.x-sz.x/2,cp.y-sz.y/2)>80)LM.setView([tla,tlo],undefined,{animate:false});
+      }
+    }
+    var th=ST.hdg!=null?ST.hdg:routeHdg(ST.along);
+    if(window.__chdg==null)window.__chdg=th;
+    var dh=((th-window.__chdg+540)%360)-180;
+    window.__chdg=(window.__chdg+dh*Math.min(1,dt*2.5)+360)%360;
+    if(__ml&&!window.__padok){window.__padok=1;__ml.setPadding({top:Math.round($("mapbox").clientHeight*.18),bottom:0,left:0,right:0})}
+    rotMarkers(window.__chdg);
+  }
+  requestAnimationFrame(frame);
+}
+
 setSide(-1,1);
 requestAnimationFrame(frame);
+
 var LM=null,follow=true,linit=false,Spins=[],userTabbed=false;
-function setTab(m){$("tabw").className=m?"":"on";$("tabm").className=m?"on":"";$("panew").hidden=!!m;$("panem").hidden=!m;
-if(m){initMap();if(LM)setTimeout(function(){LM.invalidateSize();window.__mctr=null;if(ST.has&&follow){LM.stop();lockView(LM.getZoom())}},120)}}
+function setTab(m){
+  $("tabw").className=m?"":"on";
+  $("tabm").className=m?"on":"";
+  $("tabw").setAttribute("aria-selected",m?"false":"true");
+  $("tabm").setAttribute("aria-selected",m?"true":"false");
+  $("panew").hidden=!!m;
+  $("panem").hidden=!m;
+  if(m){
+    initMap();
+    if(LM)setTimeout(function(){LM.invalidateSize();window.__mctr=null;if(ST.has&&follow){LM.stop();lockView(LM.getZoom())}},120);
+  }
+}
 $("tabw").onclick=function(){userTabbed=true;setTab(0)};
 $("tabm").onclick=function(){userTabbed=true;setTab(1)};
-$("flw").onclick=function(){follow=true;window.__rotN=0;window.__trackup=false;if(__ml)__ml.jumpTo({bearing:0});var tk=$("trk");if(tk){tk.textContent="N";tk.classList.remove("on")}this.hidden=true};
-function mapFallback(why){window.__fbwhy=why||"unknown";var lm=$("lmap");if(lm)lm.hidden=true;$("mapfb").hidden=false;drawMap(null,null)}
-function pinPos(s){for(var i=1;i<cum.length;i++){if(cum[i]>=s.along){var sg=seg[i-1];var t=(s.along-cum[i-1])/(sg.L||1);var la=sg.a[1]+(R[i][1]-sg.a[1])*t,lo=sg.a[2]+(R[i][2]-sg.a[2])*t;var d=.9,nx=0,ny=0;
-if(s.sd==="l"){nx=-sg.dy;ny=sg.dx}else if(s.sd==="r"){nx=sg.dy;ny=-sg.dx}
-return [la+ny*d/K,lo+nx*d/(K*Math.cos(rad(la)))]}}return [s.la,s.lo]}
-var __ml=null,__trackup=false,__mlidle=0;
-function initMap(){if(linit)return;linit=true;
-if(typeof maplibregl==="undefined"){if((window.__lr=(window.__lr||0)+1)<20){linit=false;return setTimeout(initMap,300)}return mapFallback("no-maplibre")}
-try{
-var ml=new maplibregl.Map({container:"lmap",style:"https://tiles.openfreemap.org/styles/fiord",center:[ST.lo,ST.la],zoom:10,attributionControl:false,maxZoom:19,minZoom:3,dragRotate:false,touchPitch:false,pitchWithRotate:false,fadeDuration:0,renderWorldCopies:false});
-__ml=ml;window.__ml=ml;
-LM={stop:function(){},latLngToContainerPoint:function(ll){var p=ml.project({lng:ll[1],lat:ll[0]});return{x:p.x,y:p.y}},getSize:function(){var c=ml.getContainer();return{x:c.clientWidth,y:c.clientHeight}},setView:function(ll,z){ml.jumpTo({center:[ll[1],ll[0]],zoom:(z==null?ml.getZoom():z)})},getZoom:function(){return ml.getZoom()},setZoom:function(z){ml.jumpTo({zoom:z})},invalidateSize:function(){ml.resize()}};
-window.__LM=LM;
-var line=R.map(function(r){return [r[2],r[1]]});
-ml.on("idle",function(){__mlidle=1});
-setTimeout(function(){if(!__mlidle)mapFallback("ml-timeout")},14000);
-function nightify(m){
-var P={"background":{"background-color":"#0b0d11"},
-"water":{"fill-color":"#101d2b"},
-"landuse_residential":{"fill-color":"#101216","fill-opacity":.55},
-"landcover_wood":{"fill-color":"#0e1512","fill-opacity":.7},
-"park":{"fill-color":"#0f1a14"},
-"park_outline":{"line-color":"#16281d"},
-"waterway":{"line-color":"#16334d"},
-"building":{"fill-color":"#15181d","fill-outline-color":"#1d2128","fill-opacity":.85},
-"highway_major_casing":{"line-color":"#1c2128"},
-"highway_major_inner":{"line-color":"#252b33"},
-"highway_major_subtle":{"line-color":"#1a1f26"},
-"highway_motorway_casing":{"line-color":"#1c2128"},
-"highway_motorway_inner":{"line-color":"#2a313a"},
-"highway_minor":{"line-color":"#1f242b"},
-"highway_path":{"line-color":"#1a1e24"},
-"railway":{"line-color":"#2b313a"},
-"railway_dashline":{"line-color":"#4c5766"},
-"railway_transit":{"line-color":"#2b313a"},
-"railway_transit_dashline":{"line-color":"#4c5766"},
-"railway_service":{"line-color":"#262c34"},
-"railway_service_dashline":{"line-color":"#414b59"},
-"place_city":{"text-color":"#c6d0da"},"place_city_large":{"text-color":"#c6d0da"},
-"place_town":{"text-color":"#a9b4c0"},"place_village":{"text-color":"#8d98a4"},
-"place_suburb":{"text-color":"#8d98a4"},"place_other":{"text-color":"#8d98a4"},
-"place_state":{"text-color":"#7b8794"},
-"highway_name_other":{"text-color":"#8b96a2"},"highway_ref":{"text-color":"#9fb0c4"},
-"water_name":{"text-color":"#6f8fae"}};
-Object.keys(P).forEach(function(id){try{Object.keys(P[id]).forEach(function(k){m.setPaintProperty(id,k,P[id][k])})}catch(e){}});
-m.setPaintProperty("background","background-color","#0b0d11");
+$("flw").onclick=function(){
+  follow=true;window.__rotN=0;window.__trackup=false;
+  if(__ml)__ml.jumpTo({bearing:0});
+  var tk=$("trk");if(tk){tk.textContent="N";tk.classList.remove("on")}
+  this.hidden=true;
+  if(ST.has)lockView(14);
 };
-ml.on("load",function(){
-nightify(ml);
-ml.addSource("route",{type:"geojson",data:{type:"Feature",properties:{},geometry:{type:"LineString",coordinates:line}}});
-ml.addLayer({id:"route-cas",type:"line",source:"route",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#0a0c11","line-width":9,"line-opacity":.65}});
-ml.addLayer({id:"route-line",type:"line",source:"route",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#ff5c8a","line-width":4.5,"line-opacity":.95}});
-S.forEach(function(s){var pp=pinPos(s);var el=document.createElement("div");el.className="mk";el.innerHTML=PIN;
-var mk=new maplibregl.Marker({element:el,anchor:"bottom"}).setLngLat([pp[1],pp[0]]).addTo(ml);
-el.addEventListener("click",function(){new maplibregl.Popup({closeButton:false,offset:16,className:"tspop"}).setLngLat([pp[1],pp[0]]).setText(s.n+" ("+(s.sd==="l"?"left side":s.sd==="r"?"right side":"both sides")+")").addTo(ml)});
-Spins.push({s:s,m:mk})});
-var tel=document.createElement("div");tel.className="mk";tel.innerHTML=TRN;
-window.__tmk=new maplibregl.Marker({element:tel,anchor:"center"}).setLngLat([ST.lo,ST.la]).addTo(ml);
-if(ST.has){window.__needZoom=1;mapTick({along:ST.along})}
-else{var bb=new maplibregl.LngLatBounds();line.forEach(function(c){bb.extend(c)});ml.fitBounds(bb,{padding:26,animate:false})}
-});
-ml.on("dragstart",function(){follow=false;window.__rotN=1;$("flw").hidden=false});
-var lmEl=$("lmap");lmEl.addEventListener("pointerdown",function(){window.__touch=(window.__touch||0)+1});
-window.addEventListener("pointerup",function(){window.__touch=Math.max(0,(window.__touch||0)-1)});
-window.addEventListener("pointercancel",function(){window.__touch=0});
-$("zin").onmousedown=function(e){e.preventDefault()};
-$("zout").onmousedown=function(e){e.preventDefault()};
-$("zin").onclick=function(){if(__ml)__ml.jumpTo({zoom:__ml.getZoom()+1})};
-$("zout").onclick=function(){if(__ml)__ml.jumpTo({zoom:__ml.getZoom()-1})};
-if($("trk"))$("trk").onclick=function(){window.__trackup=!window.__trackup;this.textContent=window.__trackup?"\u2191":"N";this.classList.toggle("on",window.__trackup);if(!window.__trackup&&__ml)__ml.jumpTo({bearing:0})};
-var mbx=$("mapbox");mbx.addEventListener("scroll",function(){if(mbx.scrollLeft||mbx.scrollTop){mbx.scrollLeft=0;mbx.scrollTop=0}});
-}catch(e){mapFallback("threw: "+e.message)}}
-function routeHdg(a){var p1=posAt(a),p2=posAt(Math.min(total,a+1));var y=rad(p2.lo-p1.lo)*Math.cos(rad((p1.la+p2.la)/2));return (Math.atan2(y,rad(p2.la-p1.la))*180/Math.PI+360)%360}
-function lockView(z){if(!__ml||!ST.has)return;__ml.jumpTo({center:[ST.slo||ST.lo,ST.sla||ST.la],zoom:(z==null?__ml.getZoom():z)});window.__mctr=null}
-function rotMarkers(h){if(window.__trackup){if(__ml)__ml.jumpTo({bearing:h});h=0}
-if(window.__tmk){var e=window.__tmk.getElement();if(e&&e.firstChild){e.firstChild.style.transform="rotate("+h.toFixed(1)+"deg)";var g=e.firstChild.querySelector(".tgly");if(g)g.style.transform="rotate("+(-h).toFixed(1)+"deg)"}}for(var i=0;i<Spins.length;i++){var el=Spins[i].m.getElement();if(el&&el.firstChild)el.firstChild.style.transform=""}}
-function mapTick(p){var spos=posAt(p.along);ST.sla=spos.la;ST.slo=spos.lo;if(!__ml)return;
-if(window.__tmk)window.__tmk.setLngLat([ST.slo,ST.sla]);
-if(follow&&window.__needZoom){window.__needZoom=0;lockView(16)}
-Spins.forEach(function(o){var el=o.m.getElement();if(!el)return;var d=o.s.along-p.along;
-el.style.opacity=d<-.5?.35:1;el.classList.toggle("pinp",d>=-.5&&d<3)})}
-window.__ts={setMode:function(m){mode=m},setPos:function(la,lo,v){mode="manual";update({la:la,lo:lo},v)},setTime:function(ms){window.__faket=ms},setSide:setSide,ST:ST,proj:proj,S:S,update:update,R:R,total:total,lockView:lockView,routeHdg:routeHdg};
-try{var _m=location.hash.match(/try=([\d.]+),([\d.]+),([\d.]+)/);if(_m){mode="manual";var _la=+_m[1],_lo=+_m[2],_v=+_m[3];var _mm=location.hash.match(/ms=(\d+)/);if(_mm)window.__faket=+_mm[1];if(/side=1/.test(location.hash))setSide(1,1);if(/tab=map/.test(location.hash))setTab(1);update({la:_la,lo:_lo},_v);var _a=proj(_la,_lo).along;setInterval(function(){_a+=_v/3600*2;if(window.__faket)window.__faket+=2000;update(posAt(_a),_v)},2000)}}catch(e){}
-})();
 
-</script><a data-deed-badge href="https://deed.page/?ref=badge" target="_blank" rel="noopener nofollow" aria-label="Published with deed.page" style="all:initial;position:fixed;right:10px;bottom:10px;z-index:2147483647;box-sizing:border-box;display:inline-block;padding:4px 8px;border-radius:6px;background:rgba(22,20,15,.78);color:#f6f3ec;font:500 11px/1.3 ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.01em;text-decoration:none;cursor:pointer;opacity:.9">Published with deed.page</a><a data-deed-report href="https://deed.page/abuse?site=train-sights-12577" target="_blank" rel="noopener nofollow" aria-label="Report abuse on this site" style="all:initial;position:fixed;right:10px;bottom:38px;z-index:2147483647;box-sizing:border-box;display:inline-block;padding:2px 6px;border-radius:5px;background:rgba(22,20,15,.6);color:#f6f3ec;font:500 10px/1.3 ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.01em;text-decoration:none;cursor:pointer;opacity:.75">Report abuse</a></body></html>
+function mapFallback(why){window.__fbwhy=why||"unknown";var lm=$("lmap");if(lm)lm.hidden=true;$("mapfb").hidden=false;drawMap(null,null)}
+
+function pinPos(s){
+  for(var i=1;i<cum.length;i++){
+    if(cum[i]>=s.along){
+      var sg=seg[i-1],t=(s.along-cum[i-1])/(sg.L||1);
+      var la=sg.a[1]+(R[i][1]-sg.a[1])*t,lo=sg.a[2]+(R[i][2]-sg.a[2])*t,d=.9,nx=0,ny=0;
+      if(s.sd==="l"){nx=-sg.dy;ny=sg.dx}else if(s.sd==="r"){nx=sg.dy;ny=-sg.dx}
+      return [la+ny*d/K,lo+nx*d/(K*Math.cos(rad(la)))];
+    }
+  }
+  return [s.la,s.lo];
+}
+
+var __ml=null,__trackup=false,__mlidle=0;
+function initMap(){
+  if(linit)return;linit=true;
+  if(typeof maplibregl==="undefined"){if((window.__lr=(window.__lr||0)+1)<20){linit=false;return setTimeout(initMap,300)}return mapFallback("no-maplibre")}
+  try{
+    var ml=new maplibregl.Map({container:"lmap",style:"https://tiles.openfreemap.org/styles/fiord",center:[ST.lo,ST.la],zoom:10,attributionControl:false,maxZoom:19,minZoom:3,dragRotate:false,touchPitch:false,pitchWithRotate:false,fadeDuration:0,renderWorldCopies:false});
+    __ml=ml;window.__ml=ml;
+    LM={
+      stop:function(){},
+      latLngToContainerPoint:function(ll){var p=ml.project({lng:ll[1],lat:ll[0]});return{x:p.x,y:p.y}},
+      getSize:function(){var c=ml.getContainer();return{x:c.clientWidth,y:c.clientHeight}},
+      setView:function(ll,z){ml.jumpTo({center:[ll[1],ll[0]],zoom:(z==null?ml.getZoom():z)})},
+      getZoom:function(){return ml.getZoom()},
+      setZoom:function(z){ml.jumpTo({zoom:z})},
+      invalidateSize:function(){ml.resize()}
+    };
+    window.__LM=LM;
+    var line=R.map(function(r){return [r[2],r[1]]});
+    ml.on("idle",function(){__mlidle=1});
+    setTimeout(function(){if(!__mlidle)mapFallback("ml-timeout")},14000);
+
+    function nightify(m){
+      var P={
+        "background":{"background-color":"#0b0d11"},
+        "water":{"fill-color":"#101d2b"},
+        "landuse_residential":{"fill-color":"#101216","fill-opacity":.55},
+        "landcover_wood":{"fill-color":"#0e1512","fill-opacity":.7},
+        "park":{"fill-color":"#0f1a14"},
+        "park_outline":{"line-color":"#16281d"},
+        "waterway":{"line-color":"#16334d"},
+        "building":{"fill-color":"#15181d","fill-outline-color":"#1d2128","fill-opacity":.85},
+        "highway_major_casing":{"line-color":"#1c2128"},
+        "highway_major_inner":{"line-color":"#252b33"},
+        "highway_major_subtle":{"line-color":"#1a1f26"},
+        "highway_motorway_casing":{"line-color":"#1c2128"},
+        "highway_motorway_inner":{"line-color":"#2a313a"},
+        "highway_minor":{"line-color":"#1f242b"},
+        "highway_path":{"line-color":"#1a1e24"},
+        "railway":{"line-color":"#2b313a"},
+        "railway_dashline":{"line-color":"#4c5766"},
+        "railway_transit":{"line-color":"#2b313a"},
+        "railway_transit_dashline":{"line-color":"#4c5766"},
+        "railway_service":{"line-color":"#262c34"},
+        "railway_service_dashline":{"line-color":"#414b59"},
+        "place_city":{"text-color":"#c6d0da"},
+        "place_city_large":{"text-color":"#c6d0da"},
+        "place_town":{"text-color":"#a9b4c0"},
+        "place_village":{"text-color":"#8d98a4"},
+        "place_suburb":{"text-color":"#8d98a4"},
+        "place_other":{"text-color":"#8d98a4"},
+        "place_state":{"text-color":"#7b8794"},
+        "highway_name_other":{"text-color":"#8b96a2"},
+        "highway_ref":{"text-color":"#9fb0c4"},
+        "water_name":{"text-color":"#6f8fae"}
+      };
+      Object.keys(P).forEach(function(id){try{Object.keys(P[id]).forEach(function(k){m.setPaintProperty(id,k,P[id][k])})}catch(e){}});
+      m.setPaintProperty("background","background-color","#0b0d11");
+    }
+
+    ml.on("load",function(){
+      nightify(ml);
+      ml.addSource("route",{type:"geojson",data:{type:"Feature",properties:{},geometry:{type:"LineString",coordinates:line}}});
+      ml.addLayer({id:"route-cas",type:"line",source:"route",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#0a0c11","line-width":9,"line-opacity":.65}});
+      ml.addLayer({id:"route-line",type:"line",source:"route",layout:{"line-cap":"round","line-join":"round"},paint:{"line-color":"#e85d44","line-width":4.5,"line-opacity":.95}});
+      S.forEach(function(s){
+        var pp=pinPos(s),el=document.createElement("div");
+        el.className="mk";el.innerHTML=PIN;
+        var mk=new maplibregl.Marker({element:el,anchor:"bottom"}).setLngLat([pp[1],pp[0]]).addTo(ml);
+        el.addEventListener("click",function(){new maplibregl.Popup({closeButton:false,offset:16,className:"tspop"}).setLngLat([pp[1],pp[0]]).setText(s.n+" ("+(s.sd==="l"?"left side":s.sd==="r"?"right side":"both sides")+")").addTo(ml)});
+        Spins.push({s:s,m:mk});
+      });
+      var tel=document.createElement("div");tel.className="mk";tel.innerHTML=TRN;
+      window.__tmk=new maplibregl.Marker({element:tel,anchor:"center"}).setLngLat([ST.lo,ST.la]).addTo(ml);
+      if(ST.has){window.__needZoom=1;mapTick({along:ST.along})}
+      else{var bb=new maplibregl.LngLatBounds();line.forEach(function(c){bb.extend(c)});ml.fitBounds(bb,{padding:26,animate:false})}
+    });
+
+    ml.on("dragstart",function(){follow=false;window.__rotN=1;$("flw").hidden=false});
+    var lmEl=$("lmap");
+    lmEl.addEventListener("pointerdown",function(){window.__touch=(window.__touch||0)+1});
+    window.addEventListener("pointerup",function(){window.__touch=Math.max(0,(window.__touch||0)-1)});
+    window.addEventListener("pointercancel",function(){window.__touch=0});
+    $("zin").onmousedown=function(e){e.preventDefault()};
+    $("zout").onmousedown=function(e){e.preventDefault()};
+    $("zin").onclick=function(){if(__ml)__ml.jumpTo({zoom:__ml.getZoom()+1})};
+    $("zout").onclick=function(){if(__ml)__ml.jumpTo({zoom:__ml.getZoom()-1})};
+    if($("trk"))$("trk").onclick=function(){
+      window.__trackup=!window.__trackup;
+      this.textContent=window.__trackup?"\u2191":"N";
+      this.classList.toggle("on",window.__trackup);
+      if(!window.__trackup&&__ml)__ml.jumpTo({bearing:0});
+    };
+    var mbx=$("mapbox");mbx.addEventListener("scroll",function(){if(mbx.scrollLeft||mbx.scrollTop){mbx.scrollLeft=0;mbx.scrollTop=0}});
+  }catch(e){mapFallback("threw: "+e.message)}
+}
+
+function routeHdg(a){
+  var p1=posAt(a),p2=posAt(Math.min(total,a+1));
+  var y=rad(p2.lo-p1.lo)*Math.cos(rad((p1.la+p2.la)/2));
+  return (Math.atan2(y,rad(p2.la-p1.la))*180/Math.PI+360)%360;
+}
+function lockView(z){
+  if(!__ml||!ST.has)return;
+  __ml.jumpTo({center:[ST.slo||ST.lo,ST.sla||ST.la],zoom:(z==null?__ml.getZoom():z)});
+  window.__mctr=null;
+}
+function rotMarkers(h){
+  if(window.__trackup){if(__ml)__ml.jumpTo({bearing:h});h=0}
+  if(window.__tmk){
+    var e=window.__tmk.getElement();
+    if(e&&e.firstChild){
+      e.firstChild.style.transform="rotate("+h.toFixed(1)+"deg)";
+      var g=e.firstChild.querySelector(".tgly");
+      if(g)g.style.transform="rotate("+(-h).toFixed(1)+"deg)";
+    }
+  }
+  for(var i=0;i<Spins.length;i++){var el=Spins[i].m.getElement();if(el&&el.firstChild)el.firstChild.style.transform=""}
+}
+
+function mapTick(p){
+  var spos=posAt(p.along);ST.sla=spos.la;ST.slo=spos.lo;
+  if(!__ml)return;
+  if(window.__tmk)window.__tmk.setLngLat([ST.slo,ST.sla]);
+  if(follow&&window.__needZoom){window.__needZoom=0;lockView(16)}
+  Spins.forEach(function(o){
+    var el=o.m.getElement();if(!el)return;
+    var d=o.s.along-p.along;
+    el.style.opacity=d<-.5?.35:1;
+    el.classList.toggle("pinp",d>=-.5&&d<3);
+  });
+}
+
+window.__ts={setMode:function(m){mode=m},setPos:function(la,lo,v){mode="manual";update({la:la,lo:lo},v)},setTime:function(ms){window.__faket=ms},setSide:setSide,ST:ST,proj:proj,S:S,update:update,R:R,total:total,lockView:lockView,routeHdg:routeHdg};
+
+try{
+  var _m=location.hash.match(/try=([\d.]+),([\d.]+),([\d.]+)/);
+  if(_m){
+    mode="manual";var _la=+_m[1],_lo=+_m[2],_v=+_m[3];
+    var _mm=location.hash.match(/ms=(\d+)/);
+    if(_mm)window.__faket=+_mm[1];
+    if(/side=1/.test(location.hash))setSide(1,1);
+    if(/tab=map/.test(location.hash))setTab(1);
+    update({la:_la,lo:_lo},_v);
+    var _a=proj(_la,_lo).along;
+    setInterval(function(){_a+=_v/3600*2;if(window.__faket)window.__faket+=2000;update(posAt(_a),_v)},2000);
+  }
+}catch(e){}
+})();
+</script>
+</body>
+</html>
